@@ -4,73 +4,199 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abhijeet Mahadik · Labs</title>
-<meta name="description" content="Research, innovation and invention labs in cloud, DevOps, SRE and LLMOps.">
+<meta name="description" content="Cloud and platform engineer. Research, innovation and invention labs in cloud, DevOps, SRE and LLMOps, with real data and code.">
+<meta name="theme-color" content="#ecf2ff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* Accent is a placeholder until the owner picks the palette. Change it in one place. */
-  :root { --bg:#ffffff; --ink:#111111; --muted:#5f6368; --line:#e6e6e6; --card:#fafafa; --accent:#d9480f; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0e0e0e; --ink:#f1f1f1; --muted:#a0a0a0; --line:#262626; --card:#161616; --accent:#ff7a45; } }
-  :root[data-theme="dark"] { --bg:#0e0e0e; --ink:#f1f1f1; --muted:#a0a0a0; --line:#262626; --card:#161616; --accent:#ff7a45; }
+  @font-face { font-family:"Departure Mono"; src:url("assets/fonts/DepartureMono-Regular.woff2") format("woff2"); font-display:swap; }
+
+  :root {
+    --bg:#ecf2ff; --surface:#f7f9ff; --card:#ffffff; --ink:#101a3d; --muted:#4f5d85; --faint:#8a95b5;
+    --line:#d7e0f5; --brand:#476fdb; --brand-ink:#ffffff; --brand-soft:#dbe5ff; --hero:#2f4fd6; --hero-2:#476fdb;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#192a58; --surface:#1f3266; --card:#22376f; --ink:#eef2ff; --muted:#b4c0e6; --faint:#8592c0;
+    --line:#304684; --brand:#628aed; --brand-ink:#0d1838; --brand-soft:#2a3f7a; --hero:#2a46c4; --hero-2:#3a5fd6;
+  } }
+  :root[data-theme="dark"] {
+    --bg:#192a58; --surface:#1f3266; --card:#22376f; --ink:#eef2ff; --muted:#b4c0e6; --faint:#8592c0;
+    --line:#304684; --brand:#628aed; --brand-ink:#0d1838; --brand-soft:#2a3f7a; --hero:#2a46c4; --hero-2:#3a5fd6;
+  }
+
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  .wrap { max-width:820px; margin:0 auto; padding:0 16px; }
-  header { display:flex; justify-content:space-between; align-items:center; padding:24px 0; border-bottom:1px solid var(--line); }
-  header b { font-size:17px; }
-  button { background:none; border:1px solid var(--line); color:var(--ink); border-radius:6px; padding:6px 10px; cursor:pointer; font:inherit; font-size:14px; }
-  h1 { font-size:clamp(28px,5vw,40px); line-height:1.2; margin:56px 0 12px; }
-  h2 { font-size:14px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:56px 0 16px; }
-  p.lead { color:var(--muted); font-size:18px; max-width:620px; }
-  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
-  .card { border:1px solid var(--line); background:var(--card); border-radius:10px; padding:18px 20px; margin-bottom:12px; }
-  .card h3 { margin:0 0 4px; font-size:18px; }
-  .tag { display:inline-block; font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:99px; padding:1px 9px; margin-right:6px; }
-  .card p { margin:8px 0 0; color:var(--muted); }
-  ol.method { padding-left:20px; color:var(--muted); } ol.method b { color:var(--ink); }
-  footer { border-top:1px solid var(--line); margin-top:64px; padding:24px 0 48px; color:var(--muted); font-size:14px; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 Inter, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing:antialiased; }
+  .mono { font-family:"Departure Mono", ui-monospace, Menlo, monospace; letter-spacing:.01em; }
+  a { color:var(--brand); text-decoration:none; } a:hover { text-decoration:underline; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 16px; }
+
+  /* nav */
+  nav { position:sticky; top:0; z-index:10; backdrop-filter:blur(10px); background:color-mix(in srgb, var(--bg) 80%, transparent); }
+  nav .wrap { display:flex; justify-content:space-between; align-items:center; height:64px; }
+  nav .logo { font-size:18px; color:var(--ink); }
+  nav .right { display:flex; gap:8px; align-items:center; }
+  .btn { font:500 14px Inter, sans-serif; border-radius:999px; padding:8px 14px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+  .btn.primary { background:var(--brand); color:var(--brand-ink); border-color:transparent; }
+  .btn:hover { text-decoration:none; filter:brightness(1.05); }
+
+  /* hero: big type on a blue panel */
+  .hero { margin:8px 0 0; border-radius:24px; background:linear-gradient(160deg, var(--hero) 0%, var(--hero-2) 100%); color:#fff; padding:clamp(28px,6vw,72px); position:relative; overflow:hidden; }
+  .chip { display:inline-flex; gap:8px; align-items:center; font-size:14px; padding:6px 12px; border-radius:10px; background:rgba(255,255,255,.14); color:#e8eeff; }
+  .chip i { width:8px; height:8px; border-radius:50%; background:#7cf0b0; display:inline-block; }
+  .hero h1 { font-weight:400; font-size:clamp(40px,8.4vw,104px); line-height:1.02; margin:28px 0 24px; }
+  .hero p { max-width:560px; color:#dfe7ff; font-size:clamp(16px,2vw,19px); margin:0; }
+  .hero .meta { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:48px; padding-top:16px; border-top:1px solid rgba(255,255,255,.2); font-size:12px; color:#c9d5ff; text-transform:uppercase; letter-spacing:.08em; }
+
+  /* intro: photo + statement */
+  .intro { display:grid; grid-template-columns:minmax(220px,380px) 1fr; gap:clamp(24px,5vw,72px); align-items:center; padding:clamp(48px,8vw,96px) 0; }
+  .arch { aspect-ratio:4/5; border-radius:999px 999px 20px 20px; background:linear-gradient(180deg, var(--brand-soft), var(--surface)); border:1px solid var(--line); display:grid; place-items:center; overflow:hidden; }
+  .arch img { width:100%; height:100%; object-fit:cover; }
+  .arch span { font-size:72px; color:var(--brand); }
+  .intro h2 { font-weight:500; font-size:clamp(24px,3.4vw,38px); line-height:1.25; margin:0; letter-spacing:-.01em; }
+  .intro h2 em { font-style:normal; color:var(--brand); }
+
+  /* section headings */
+  .sec { padding:clamp(40px,7vw,80px) 0; }
+  .sec h3 { font-weight:400; font-size:clamp(34px,6vw,72px); line-height:1; margin:0 0 12px; }
+  .sec .sub { color:var(--muted); margin:0 0 32px; }
+  .label { font-size:14px; color:var(--faint); border-bottom:1px solid var(--line); padding-bottom:10px; margin:0 0 16px; }
+
+  /* method cards */
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .step { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:24px; min-height:220px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 1px 0 rgba(16,26,61,.03); }
+  .step .n { font-size:32px; color:var(--brand); }
+  .step h4 { margin:0 0 6px; font-size:19px; }
+  .step p { margin:0; color:var(--muted); font-size:15px; }
+
+  /* work */
+  .work { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; display:block; color:var(--ink); transition:transform .15s ease, border-color .15s ease; }
+  .card:hover { transform:translateY(-2px); border-color:var(--brand); text-decoration:none; }
+  .card .k { font-size:13px; color:var(--faint); }
+  .card h5 { font-size:20px; margin:6px 0 8px; font-weight:600; }
+  .card p { margin:0; color:var(--muted); font-size:15px; }
+  .tags { margin-top:14px; display:flex; gap:6px; flex-wrap:wrap; }
+  .tag { font-size:12px; padding:2px 10px; border-radius:999px; background:var(--brand-soft); color:var(--ink); }
+
+  /* tracks list */
+  .list { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:6px 20px; }
+  .row { display:flex; justify-content:space-between; gap:16px; padding:14px 0; border-bottom:1px solid var(--line); font-size:15px; }
+  .row:last-child { border-bottom:0; }
+  .row span:last-child { color:var(--faint); text-align:right; }
+
+  /* contact */
+  .contact { border-radius:24px; background:var(--card); border:1px solid var(--line); padding:clamp(28px,5vw,56px); display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:24px; }
+  .contact h3 { margin:0; }
+  footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:28px 0 48px; color:var(--faint); font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
+
+  @media (max-width:760px) {
+    .intro { grid-template-columns:1fr; }
+    .arch { max-width:300px; }
+    .steps, .work { grid-template-columns:1fr; }
+    .row { flex-direction:column; gap:2px; } .row span:last-child { text-align:left; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header><b>Abhijeet Mahadik</b><button id="t" aria-label="Toggle theme">Theme</button></header>
-
-  <h1>Cloud and platform engineer. I build things and publish the numbers.</h1>
-  <p class="lead">Senior Staff CloudOps Engineer, 8+ years in cloud. These labs cover cloud ops, DevOps, SRE, platform engineering and LLMOps, each with real data and code you can rerun.</p>
-
-  <h2>How each lab works</h2>
-  <ol class="method">
-    <li><b>Research</b>: measure or take apart something real.</li>
-    <li><b>Innovation</b>: make something that exists measurably better.</li>
-    <li><b>Invention</b>: build a small tool that didn't exist.</li>
-  </ol>
-
-  <h2>Labs</h2>
-  <div class="card">
-    <span class="tag">LLMOps</span><span class="tag">Research</span><span class="tag">In progress</span>
-    <h3><a href="https://github.com/mahadikabhijeet/portfolio/tree/main/labs/01-ai-cost-per-user">01 · What does one AI request really cost?</a></h3>
-    <p>The same 5 everyday tasks on local models, then priced against paid APIs. Where self-hosting wins, and what happens when cloud credits run out.</p>
+<nav><div class="wrap">
+  <a class="logo mono" href="#">abhijeet.mahadik</a>
+  <div class="right">
+    <button class="btn" id="theme" aria-label="Toggle theme">Theme</button>
+    <a class="btn primary" href="mailto:hi@abhijeetmahadik.com">Say hi</a>
   </div>
+</div></nav>
 
-  <h2>Other work</h2>
-  <div class="card">
-    <span class="tag">DevOps</span><span class="tag">Teaching</span>
-    <h3><a href="https://github.com/mahadikabhijeet/zero-to-llmops">Zero to LLMOps</a></h3>
-    <p>A free 180-day curriculum from absolute beginner to LLMOps, with lessons, labs and answer keys.</p>
-  </div>
-  <div class="card">
-    <span class="tag">Electronics</span><span class="tag">IoT</span>
-    <h3><a href="https://github.com/mahadikabhijeet/aeroponics">Balcony aeroponic tower</a></h3>
-    <p>ESP8266 and FastAPI monitoring and pump control, built and debugged in the open.</p>
-  </div>
+<main class="wrap">
+  <section class="hero">
+    <span class="chip"><i></i>Labs in progress · Pune, India</span>
+    <h1 class="mono">Research.<br>Innovate.<br>Invent.</h1>
+    <p>I'm a cloud and platform engineer. I take apart real systems, make them measurably better and publish the numbers, with code you can rerun.</p>
+    <div class="meta"><span>Based in Pune · <span id="clock">--:--</span> IST</span><span>hi@abhijeetmahadik.com</span></div>
+  </section>
 
-  <footer>Code on <a href="https://github.com/mahadikabhijeet">GitHub</a>.</footer>
-</div>
+  <section class="intro">
+    <div class="arch" aria-label="Photo of Abhijeet Mahadik"><span class="mono">AM</span></div>
+    <h2>Senior Staff CloudOps Engineer, 8+ years in cloud. I work where <em>infrastructure, data and cost</em> meet, and I'm building in the open across cloud, DevOps, SRE, platform engineering and LLMOps.</h2>
+  </section>
+
+  <section class="sec" id="method">
+    <h3 class="mono">How I work</h3>
+    <p class="sub">Every lab follows the same three steps.</p>
+    <div class="steps">
+      <div class="step"><span class="n mono">01</span><div><h4>Research</h4><p>Measure or take apart something real: a cost, an outage, a benchmark. Publish the data.</p></div></div>
+      <div class="step"><span class="n mono">02</span><div><h4>Innovate</h4><p>Take something that exists and make it measurably better, with before-and-after numbers.</p></div></div>
+      <div class="step"><span class="n mono">03</span><div><h4>Invent</h4><p>Build a small open-source tool that didn't exist before.</p></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="work">
+    <h3 class="mono">Selected work</h3>
+    <p class="sub">Labs and public projects. Each one links to the code.</p>
+    <div class="work">
+      <a class="card" href="https://github.com/mahadikabhijeet/portfolio/tree/main/labs/01-ai-cost-per-user">
+        <span class="k mono">LAB 01 · RESEARCH · IN PROGRESS</span>
+        <h5>What does one AI request really cost?</h5>
+        <p>The same 5 everyday tasks run on local models, then priced against paid APIs. Where self-hosting wins, and what happens when cloud credits run out.</p>
+        <div class="tags"><span class="tag">LLMOps</span><span class="tag">Unit economics</span><span class="tag">Ollama</span></div>
+      </a>
+      <a class="card" href="https://github.com/mahadikabhijeet/zero-to-llmops">
+        <span class="k mono">COURSE · PUBLIC</span>
+        <h5>Zero to LLMOps</h5>
+        <p>A free 180-day curriculum from absolute beginner to LLMOps, with lessons, labs and answer keys.</p>
+        <div class="tags"><span class="tag">DevOps</span><span class="tag">Teaching</span></div>
+      </a>
+      <a class="card" href="https://github.com/mahadikabhijeet/aeroponics">
+        <span class="k mono">HARDWARE · BUILT IN THE OPEN</span>
+        <h5>Balcony aeroponic tower</h5>
+        <p>ESP8266 and FastAPI monitoring and pump control, built and debugged in the open.</p>
+        <div class="tags"><span class="tag">Electronics</span><span class="tag">IoT</span></div>
+      </a>
+      <div class="card">
+        <span class="k mono">LAB 02 · INNOVATION · NEXT</span>
+        <h5>Local-first LLM router</h5>
+        <p>Route each request to a local model first and fall back to the cloud only when needed. Measuring the saving.</p>
+        <div class="tags"><span class="tag">LLMOps</span><span class="tag">Cost</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="tracks">
+    <p class="label mono">Tracks · this decade</p>
+    <div class="list">
+      <div class="row"><span>Cloud, DevOps, SRE, platform, FDE, AIOps, LLMOps</span><span>Now</span></div>
+      <div class="row"><span>Electronics</span><span>Next</span></div>
+      <div class="row"><span>Agriculture</span><span>Later</span></div>
+      <div class="row"><span>Sustainability</span><span>Later</span></div>
+      <div class="row"><span>Baking</span><span>Later</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="contact">
+    <div class="contact">
+      <div><p class="label mono" style="border:0;padding:0;margin:0 0 8px">Get in touch</p><h3 class="mono">Let's talk.</h3></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn primary" href="mailto:hi@abhijeetmahadik.com">hi@abhijeetmahadik.com</a>
+        <a class="btn" href="https://github.com/mahadikabhijeet">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <footer><span>© <span id="yr">2026</span> Abhijeet Mahadik</span><span>Built by hand · hosted on GitHub Pages</span></footer>
+</main>
+
 <script>
-  const r = document.documentElement, b = document.getElementById('t');
+  const r = document.documentElement;
   try { const s = localStorage.getItem('theme'); if (s) r.dataset.theme = s; } catch (e) {}
-  b.onclick = () => {
+  document.getElementById('theme').onclick = () => {
     const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     r.dataset.theme = dark ? 'light' : 'dark';
     try { localStorage.setItem('theme', r.dataset.theme); } catch (e) {}
   };
+  const tick = () => { document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', timeZone:'Asia/Kolkata' }); };
+  tick(); setInterval(tick, 30000);
+  document.getElementById('yr').textContent = new Date().getFullYear();
 </script>
 </body>
 </html>
