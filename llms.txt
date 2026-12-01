@@ -1,0 +1,21 @@
+# Abhijeet Mahadik
+
+> Abhijeet Mahadik is a Senior Staff CloudOps Engineer from Pune, India, with 8+ years in cloud (since 2018). He runs open research labs in cloud operations, DevOps, SRE, platform engineering and LLMOps, and publishes the data and code.
+
+## About
+- Name: Abhijeet Mahadik (also "Abhi")
+- Role: Senior Staff CloudOps Engineer
+- Location: Pune, India
+- Focus: cloud operations, cloud cost and unit economics, DevOps, SRE, platform engineering, LLMOps
+- Method: Research, Find the problem, Innovate, Invent
+- Contact: hi@abhijeetmahadik.com
+
+## Work
+- [Lab 01: What does one AI request really cost?](https://github.com/mahadikabhijeet/portfolio/tree/main/labs/01-ai-cost-per-user): local models vs paid APIs, cost per request and per user. In progress.
+- [Zero to LLMOps](https://github.com/mahadikabhijeet/zero-to-llmops): free 180-day curriculum from beginner to LLMOps.
+- [Balcony aeroponic tower](https://github.com/mahadikabhijeet/aeroponics): ESP8266 and FastAPI monitoring and pump control.
+
+## Profiles
+- Website: https://abhijeetmahadik.com/
+- GitHub: https://github.com/mahadikabhijeet
+- LinkedIn: https://www.linkedin.com/in/abhijeet-mahadik-ab326b42
