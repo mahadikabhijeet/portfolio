@@ -1,0 +1,11 @@
+model,task,in_tokens,out_tokens,wall_s,out_tok_per_s
+llama3.2:3b,support-reply,52,200,4.0,52.6
+llama3.2:3b,summarise,91,107,2.22,53.2
+llama3.2:3b,classify,63,2,0.22,98.4
+llama3.2:3b,extract-json,62,22,0.6,55.0
+llama3.2:3b,code,43,48,1.08,54.4
+qwen2.5:7b-instruct,support-reply,56,117,4.75,26.2
+qwen2.5:7b-instruct,summarise,97,82,3.47,25.9
+qwen2.5:7b-instruct,classify,67,2,0.33,50.7
+qwen2.5:7b-instruct,extract-json,67,32,1.47,27.0
+qwen2.5:7b-instruct,code,47,199,7.99,25.8

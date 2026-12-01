@@ -1,0 +1,7 @@
+[
+  {"id": "support-reply", "prompt": "A customer writes: 'I was charged twice for my subscription this month.' Write a short, polite support reply that explains next steps."},
+  {"id": "summarise", "prompt": "Summarise in 3 bullet points: Cloud credits from AWS, GCP and Azure let early startups run workloads for free for 12 to 24 months. When the credits expire, the bill becomes real overnight. Teams that never measured cost per user often discover their unit economics are negative only after the credits run out."},
+  {"id": "classify", "prompt": "Classify this ticket as one of: billing, bug, feature-request, other. Reply with one word only. Ticket: 'The export button does nothing when I click it on Safari.'"},
+  {"id": "extract-json", "prompt": "Extract name, city and budget as JSON from: 'Hi, I am Priya from Pune, looking for a 2BHK under 30 lakh.' Reply with JSON only."},
+  {"id": "code", "prompt": "Write a Python function that returns the number of days between two ISO dates. Code only."}
+]

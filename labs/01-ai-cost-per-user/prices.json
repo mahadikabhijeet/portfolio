@@ -1,0 +1,7 @@
+{
+  "_note": "Fill from each provider's public pricing page on the date you check. USD per 1M tokens. Record the URL and date. Never guess.",
+  "checked_on": "TODO",
+  "models": {
+    "example-provider/example-model": {"input_per_1m": null, "output_per_1m": null, "source_url": "TODO"}
+  }
+}
