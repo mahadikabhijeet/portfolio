@@ -48,7 +48,7 @@
       "jobTitle": "Senior Staff CloudOps Engineer",
       "description": "Cloud and platform engineer with 8+ years in cloud, running open research labs in cloud, DevOps, SRE, platform engineering and LLMOps.",
       "address": { "@type": "PostalAddress", "addressLocality": "Pune", "addressRegion": "Maharashtra", "addressCountry": "IN" },
-      "knowsAbout": ["Cloud operations", "DevOps", "Site reliability engineering", "Platform engineering", "LLMOps", "Cloud cost and unit economics", "Terraform", "Docker", "Jenkins", "ESP32", "3D printing"],
+      "knowsAbout": ["Cloud operations", "DevOps", "CI/CD pipelines", "Zero-downtime database upgrades", "Site reliability engineering", "Platform engineering", "LLMOps", "Cloud cost and unit economics", "Terraform", "Docker", "Jenkins", "ESP32", "3D printing"],
       "sameAs": [
         "https://github.com/mahadikabhijeet",
         "https://www.linkedin.com/in/abhijeet-mahadik-ab326b42"
@@ -188,6 +188,40 @@
   .contact h2 { margin:0; }
   footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:28px 0 48px; color:var(--faint); font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
 
+  /* journey: a pinned stage. The left column stays still; each chapter on the right
+     rises in, holds, then leaves as you scroll. Without JS (or on small screens /
+     reduced motion) the chapters are a plain stacked list. */
+  .journey { position:relative; }
+  .jstage { display:grid; grid-template-columns:minmax(240px,1fr) 1.6fr; gap:clamp(24px,5vw,72px); padding:clamp(40px,7vw,80px) 0; }
+  .jside .label { margin-bottom:24px; }
+  .jyear { font-size:clamp(56px,9vw,120px); line-height:1; margin:0; color:var(--brand); }
+  .jco { font-size:clamp(18px,2vw,22px); font-weight:600; margin:10px 0 2px; }
+  .jrole { color:var(--muted); font-size:15px; margin:0; }
+  .rail { display:flex; gap:6px; margin-top:28px; }
+  .rail i { flex:1; height:4px; border-radius:4px; background:var(--line); overflow:hidden; position:relative; }
+  .rail i b { position:absolute; inset:0; background:var(--brand); transform-origin:left; transform:scaleX(0); }
+  .jside .jcur { display:none; }
+  .chapters { position:relative; }
+  .chap { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:clamp(22px,3.5vw,40px); margin-bottom:16px; box-shadow:0 20px 50px rgba(16,26,61,.10); }
+  .chap .k { font-size:13px; color:var(--faint); }
+  .chap h3 { font-size:clamp(24px,3vw,34px); line-height:1.15; margin:8px 0 14px; font-weight:600; letter-spacing:-.01em; }
+  .chap p { margin:0 0 10px; color:var(--muted); }
+  .chap ul { margin:0; padding-left:18px; color:var(--muted); font-size:15px; }
+  .chap li { margin-bottom:6px; }
+  .stat { display:flex; align-items:baseline; gap:10px; margin:18px 0 0; padding-top:14px; border-top:1px solid var(--line); }
+  .stat b { font-size:clamp(28px,3.4vw,40px); color:var(--ink); font-weight:400; }
+  .stat span { font-size:13px; color:var(--faint); }
+  .flow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:4px 0 14px; padding:0; list-style:none; }
+  .flow li { font-size:13px; padding:6px 10px; border-radius:999px; background:var(--brand-soft); color:var(--ink); margin:0; }
+  .flow li + li::before { content:"→"; margin-right:6px; color:var(--faint); }
+
+  /* pinned mode, switched on by JS on wide screens only */
+  .journey.pin { height:calc(var(--n) * 85vh + 100vh); }
+  .journey.pin .jstage { position:sticky; top:64px; height:calc(100vh - 64px); align-items:center; padding:0; }
+  .journey.pin .jside .jcur { display:block; }
+  .journey.pin .chapters { height:min(560px, 72vh); }
+  .journey.pin .chap { position:absolute; inset:auto 0 auto 0; top:50%; margin:0; opacity:0; will-change:transform, opacity; }
+
   /* reveal on scroll */
   .reveal { opacity:0; transform:translateY(28px); transition:opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
   .reveal.in { opacity:1; transform:none; }
@@ -210,7 +244,7 @@
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#" aria-label="Abhijeet Mahadik, home"><span class="mark mono">am<span class="cursor"></span></span><span class="mono">abhijeet mahadik</span></a>
-  <div class="links"><a href="#work">Work</a><a href="#method">Method</a><a href="#contact">Contact</a></div>
+  <div class="links"><a href="#journey">Experience</a><a href="#work">Work</a><a href="#method">Method</a><a href="#contact">Contact</a></div>
   <div class="right">
     <button class="btn" id="theme" aria-label="Toggle light and dark theme">◐</button>
     <button class="btn primary" id="hi" aria-expanded="false" aria-controls="himenu">Say hi</button>
@@ -242,7 +276,100 @@
 
   <section class="intro reveal" aria-label="About">
     <div class="arch"><picture><source srcset="assets/img/portrait.webp" type="image/webp"><img src="assets/img/portrait.jpg" alt="Portrait of Abhijeet Mahadik" width="800" height="893" loading="lazy"></picture></div>
-    <h2>Senior Staff CloudOps Engineer, 8+ years in cloud. I work where <em>infrastructure, data and cost</em> meet, and I'm learning in the open across cloud, DevOps, SRE, platform engineering and LLMOps.</h2>
+    <h2>Senior Staff CloudOps Engineer, <span data-exp>8+ years</span> in cloud. I work where <em>infrastructure, data and cost</em> meet, and I'm learning in the open across cloud, DevOps, SRE, platform engineering and LLMOps.</h2>
+  </section>
+
+  <section class="journey" id="journey" style="--n:9" aria-labelledby="journey-title">
+    <div class="jstage">
+      <div class="jside">
+        <p class="label mono" id="journey-title">Experience · Aug 2018 → now · <span data-exp>8+ years</span></p>
+        <div class="jcur" aria-hidden="true">
+          <p class="jyear mono" id="jyear">2018</p>
+          <p class="jco" id="jco">Admaxim</p>
+          <p class="jrole" id="jrole">System Administrator / Operations Engineer</p>
+          <div class="rail" id="rail"></div>
+        </div>
+      </div>
+      <div class="chapters">
+        <article class="chap" data-year="2018" data-co="Admaxim" data-role="System Administrator / Operations Engineer">
+          <span class="k mono">2018 – 2019 · ADMAXIM</span>
+          <h3>Learning production on an ad-tech platform</h3>
+          <ul>
+            <li>Monitored AWS-hosted applications with Nagios and Zabbix: Tomcat, Nginx, Kafka and MongoDB.</li>
+            <li>Ran deployments and configuration management through Rundeck.</li>
+          </ul>
+        </article>
+        <article class="chap" data-year="2019" data-co="Admaxim" data-role="System Administrator / Operations Engineer">
+          <span class="k mono">2019 – 2020 · ADMAXIM</span>
+          <h3>Build and deploy pipelines</h3>
+          <ul>
+            <li>Built Maven build pipelines for application releases.</li>
+            <li>Built declarative multibranch CI/CD with Jenkins and Ansible that standardised deploys across Dev, QA and Production.</li>
+          </ul>
+        </article>
+        <article class="chap" data-year="2020" data-co="Admaxim" data-role="System Administrator / Operations Engineer">
+          <span class="k mono">2020 – 2021 · ADMAXIM</span>
+          <h3>Scaling real-time bidding with Terraform</h3>
+          <ul>
+            <li>Scaled real-time bidding servers with Auto Scaling Groups and Spot Instances defined in Terraform.</li>
+            <li>Ran Kafka, Nginx and Druid clusters processing terabytes of ad data.</li>
+            <li>Proof of concept: AWS Fargate deploys with GitHub Actions.</li>
+          </ul>
+          <div class="stat"><b class="mono">99.9%</b><span>uptime through high-traffic campaigns</span></div>
+        </article>
+        <article class="chap" data-year="2021" data-co="Talentica Software" data-role="System / Cloud Administrator">
+          <span class="k mono">2021 · TALENTICA SOFTWARE</span>
+          <h3>Data infrastructure across AWS and GCP</h3>
+          <ul>
+            <li>Ran PostgreSQL, Redshift, ScyllaDB and Redis clusters, plus RDS, Kafka and reporting servers.</li>
+            <li>Automated user access management across AWS and GCP with Python (Boto3, pandas).</li>
+            <li>Set up AWS cost-anomaly alerts and right-sizing recommendations for EC2 and RDS.</li>
+          </ul>
+        </article>
+        <article class="chap" data-year="2022" data-co="Talentica Software" data-role="System / Cloud Administrator">
+          <span class="k mono">2021 – 2022 · TALENTICA SOFTWARE</span>
+          <h3>Database upgrades with no user impact</h3>
+          <p>A pipeline that upgrades a production database while users keep working:</p>
+          <ol class="flow"><li>Parallel infra</li><li>Snapshot</li><li>New DB</li><li>Upgrade</li><li>Sync</li><li>Switch traffic</li></ol>
+        </article>
+        <article class="chap" data-year="2022" data-co="Druva" data-role="Cloud Operations Engineer">
+          <span class="k mono">2022 – 2023 · DRUVA</span>
+          <h3>Running 24/7 SaaS backup on AWS</h3>
+          <ul>
+            <li>Production AWS operations: incident response, CloudWatch monitoring and alerting, IAM access management.</li>
+            <li>Cut MTTR on critical incidents with proactive alerting in Coralogix and CloudWatch.</li>
+          </ul>
+        </article>
+        <article class="chap" data-year="2023" data-co="Druva" data-role="Staff Engineer">
+          <span class="k mono">2023 – 2025 · DRUVA</span>
+          <h3>Maintenance on autopilot</h3>
+          <ul>
+            <li>Built maintenance pipelines in Bash and Python for recurring operational work.</li>
+          </ul>
+          <div class="stat"><b class="mono">20+ hrs</b><span>of engineering time freed every week</span></div>
+        </article>
+        <article class="chap" data-year="2025" data-co="Druva" data-role="Senior Staff Cloud Operations Engineer">
+          <span class="k mono">2025 – NOW · DRUVA</span>
+          <h3>Releasing to 150 services at once, for less</h3>
+          <ul>
+            <li>Production push pipeline: config for 150 services applied in parallel, with exponential backoff to stay within AWS Cognito limits.</li>
+            <li>Jenkins patching pipeline that rotates containers while services stay available.</li>
+            <li>Least-privilege IAM with policy_sentry; COGS pipeline in Athena and Python with 90% less manual work.</li>
+          </ul>
+          <div class="stat"><b class="mono">$192K</b><span>a year off the AWS bill</span></div>
+        </article>
+        <article class="chap" data-year="now" data-co="Druva" data-role="Senior Staff Cloud Operations Engineer">
+          <span class="k mono">2026 – NOW · DRUVA</span>
+          <h3>AI agents for operations</h3>
+          <ul>
+            <li>Deployed secure LLM inference endpoints for internal agents.</li>
+            <li>Agents that check database updates before they run and triage alerts through to root cause.</li>
+            <li>Agent output scored with an LLM-as-judge built in LangGraph.</li>
+          </ul>
+          <div class="stat"><b class="mono">4</b><span>AI and automation tools built: 3 in production, 1 in pilot</span></div>
+        </article>
+      </div>
+    </div>
   </section>
 
   <section class="sec reveal" id="method">
@@ -350,6 +477,49 @@
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   const fan = document.getElementById('fan');
   new IntersectionObserver(es => es.forEach(e => fan.classList.toggle('spread', e.isIntersecting)), { threshold:.6 }).observe(fan);
+
+
+  // years in cloud, counted from the first day at work (2018-08-20)
+  (() => { const s = new Date(2018, 7, 20), n = new Date();
+    let m = (n.getFullYear() - s.getFullYear()) * 12 + n.getMonth() - s.getMonth(); if (n.getDate() < s.getDate()) m--;
+    const y = Math.floor(m / 12), mo = m % 12;
+    const t = `${y} years` + (mo ? ` ${mo} month${mo > 1 ? 's' : ''}` : '');
+    document.querySelectorAll('[data-exp]').forEach(e => e.textContent = t); })();
+
+  // journey: pin the stage and drive each chapter from scroll position
+  const J = document.getElementById('journey');
+  const chaps = [...J.querySelectorAll('.chap')];
+  const rail = document.getElementById('rail'); rail.innerHTML = chaps.map(() => '<i><b></b></i>').join('');
+  const bars = [...rail.querySelectorAll('b')];
+  const thisYear = String(new Date().getFullYear());
+  chaps.forEach(c => { if (c.dataset.year === 'now') c.dataset.year = thisYear; });
+  const jy = document.getElementById('jyear'), jc = document.getElementById('jco'), jr = document.getElementById('jrole');
+  const wide = matchMedia('(min-width:900px)');
+  let cur = -1, ticking = false;
+  const paint = () => {
+    ticking = false;
+    const b = J.getBoundingClientRect(), span = b.height - innerHeight;
+    const p = Math.min(1, Math.max(0, -b.top / span)) * chaps.length;   // 0 .. n
+    chaps.forEach((c, i) => {
+      const d = p - i - .5;                                              // 0 = centred
+      const edge = (i === 0 && d < 0) || (i === chaps.length - 1 && d > 0);   // first/last stay put at the ends
+      const o = edge ? 1 : Math.min(1, Math.max(0, 1 - (Math.abs(d) - .28) / .22));
+      c.style.opacity = o;
+      c.style.transform = `translateY(calc(-50% + ${edge ? 0 : -d * 90}px)) scale(${.96 + .04 * o})`;
+      c.style.pointerEvents = o > .5 ? 'auto' : 'none';
+    });
+    bars.forEach((bar, i) => bar.style.transform = `scaleX(${Math.min(1, Math.max(0, p - i))})`);
+    const a = Math.min(chaps.length - 1, Math.floor(p));
+    if (a !== cur) { cur = a; const c = chaps[a].dataset; jy.textContent = c.year; jc.textContent = c.co; jr.textContent = c.role; }
+  };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(paint); } };
+  const setMode = () => {
+    const pin = wide.matches && !reduce;
+    J.classList.toggle('pin', pin);
+    if (pin) { addEventListener('scroll', onScroll, { passive:true }); addEventListener('resize', onScroll); paint(); }
+    else { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); chaps.forEach(c => { c.style.opacity = ''; c.style.transform = ''; c.style.pointerEvents = ''; }); }
+  };
+  wide.addEventListener('change', setMode); setMode();
 
   if (!reduce && matchMedia('(pointer:fine)').matches) {
     // hero floaters follow the mouse a little
