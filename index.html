@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Abhijeet Mahadik · Cloud &amp; Platform Engineer · Labs</title>
-<meta name="description" content="Abhijeet Mahadik is a Senior Staff CloudOps Engineer from Pune, India with 8+ years in cloud. He runs open research labs in cloud, DevOps, SRE, platform engineering and LLMOps, with real data and code.">
+<title>Abhijeet Mahadik · CloudOps, DevOps, SRE &amp; Platform Engineer</title>
+<meta name="description" content="Abhijeet Mahadik, Senior Staff CloudOps Engineer in Pune, India. 8+ years on AWS across DevOps, SRE and platform engineering, with open labs, case notes and code.">
 <meta name="author" content="Abhijeet Mahadik">
 <link rel="canonical" href="https://abhijeetmahadik.com/">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="profile">
 <meta property="og:site_name" content="Abhijeet Mahadik">
 <meta property="og:title" content="Abhijeet Mahadik · Cloud & Platform Engineer">
-<meta property="og:description" content="Research, innovation and invention labs in cloud, DevOps, SRE and LLMOps, with real data and code.">
+<meta property="og:description" content="AWS cost, releases to 150 services, AI agents in operations, and hardware you can hold. Case notes, labs and code.">
 <meta property="og:url" content="https://abhijeetmahadik.com/">
 <meta property="og:image" content="https://abhijeetmahadik.com/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <meta property="profile:last_name" content="Mahadik">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Abhijeet Mahadik · Cloud & Platform Engineer">
-<meta name="twitter:description" content="Research, innovation and invention labs in cloud, DevOps, SRE and LLMOps.">
+<meta name="twitter:description" content="AWS cost, releases to 150 services, AI agents in operations, and hardware you can hold.">
 <meta name="twitter:image" content="https://abhijeetmahadik.com/assets/img/og.jpg">
 
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -46,7 +46,7 @@
       "image": "https://abhijeetmahadik.com/assets/img/portrait.jpg",
       "email": "mailto:hi@abhijeetmahadik.com",
       "jobTitle": "Senior Staff CloudOps Engineer",
-      "description": "Cloud and platform engineer with 8+ years in cloud, running open research labs in cloud, DevOps, SRE, platform engineering and LLMOps.",
+      "description": "Cloud and platform engineer with 8+ years in cloud, sharing case notes, labs and code in cloud, DevOps, SRE, platform engineering and LLMOps.",
       "address": { "@type": "PostalAddress", "addressLocality": "Pune", "addressRegion": "Maharashtra", "addressCountry": "IN" },
       "knowsAbout": ["Cloud operations", "DevOps", "CI/CD pipelines", "Zero-downtime database upgrades", "Site reliability engineering", "Platform engineering", "LLMOps", "Cloud cost and unit economics", "Terraform", "Docker", "Jenkins", "ESP32", "3D printing"],
       "sameAs": [
@@ -152,6 +152,7 @@
   .intro h2 em { font-style:normal; color:var(--brand); }
 
   .sec { padding:clamp(40px,7vw,80px) 0; }
+  .sec { scroll-margin-top:56px; } #help .row span:last-child { color:var(--muted); max-width:52ch; }
   .sec h2.title { font-weight:400; font-size:clamp(34px,6vw,72px); line-height:1; margin:0 0 12px; }
   .sub { color:var(--muted); margin:0 0 32px; }
   .label { font-size:14px; color:var(--faint); border-bottom:1px solid var(--line); padding-bottom:10px; margin:0 0 16px; }
@@ -173,6 +174,7 @@
   .work { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; display:block; color:var(--ink); transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease; transform-style:preserve-3d; }
   .card:hover { border-color:var(--brand); text-decoration:none; box-shadow:0 16px 36px rgba(16,26,61,.12); }
+  .card .shot { display:block; width:100%; height:auto; border-radius:12px; margin-bottom:14px; }
   .card .k { font-size:13px; color:var(--faint); }
   .card h3 { font-size:20px; margin:6px 0 8px; font-weight:600; }
   .card p { margin:0; color:var(--muted); font-size:15px; }
@@ -229,6 +231,7 @@
   @media (max-width:1000px) { .float { display:none; } }
   @media (max-width:760px) {
     .links { display:none; }
+    .jstage { grid-template-columns:minmax(0,1fr); }
     .intro { grid-template-columns:1fr; } .arch { max-width:300px; }
     .work { grid-template-columns:1fr; }
     .fan { flex-wrap:wrap; gap:12px; } .fcard, .fan.spread .fcard { margin:0; width:100%; min-height:auto; transform:none; }
@@ -244,7 +247,7 @@
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#" aria-label="Abhijeet Mahadik, home"><span class="mark mono">am<span class="cursor"></span></span><span class="mono">abhijeet mahadik</span></a>
-  <div class="links"><a href="#journey">Experience</a><a href="#work">Work</a><a href="#method">Method</a><a href="#contact">Contact</a></div>
+  <div class="links"><a href="#journey">Experience</a><a href="#work">Work</a><a href="/builds/">Builds</a><a href="/about/">About</a><a href="#contact">Contact</a></div>
   <div class="right">
     <button class="btn" id="theme" aria-label="Toggle light and dark theme">◐</button>
     <button class="btn primary" id="hi" aria-expanded="false" aria-controls="himenu">Say hi</button>
@@ -270,7 +273,7 @@
     <div>
       <h1 id="name"><span class="chip"><i></i>Abhijeet Mahadik · Pune, India</span></h1>
       <p class="big mono" aria-label="Research. Innovate. Invent."><span>Research.</span><span>Innovate.</span><span>Invent.</span></p>
-      <p>I'm a cloud and platform engineer. I research real systems and publish the numbers, with code you can rerun. Innovation and invention come next, built in the open.</p>
+      <p>I took about $192K a year off a cloud bill, built a pipeline that updates 150 services in parallel, and put AI agents to work in operations. After hours I build machines you can hold. My labs and builds are in the open.</p>
     </div>
     <div class="meta"><span>Based in Pune · <span id="clock">--:--</span> IST</span><span>hi@abhijeetmahadik.com</span></div>
   </section>
@@ -376,7 +379,7 @@
   <section class="sec reveal" id="method">
     <div class="panel">
       <h2 class="title mono">How I work</h2>
-      <p class="sub">Four steps, in order. I'm on step one today.</p>
+      <p class="sub">Four steps, in order.</p>
       <div class="fan" id="fan">
         <div class="fcard"><span class="n mono">01</span><div><h3>Research</h3><p>Measure or take apart something real: a cost, an outage, a benchmark. Publish the data.</p></div></div>
         <div class="fcard"><span class="n mono">02</span><div><h3>Find the problem</h3><p>Read widely, note what I understood, and name one problem worth fixing.</p></div></div>
@@ -388,12 +391,12 @@
 
   <section class="sec" id="work">
     <h2 class="title mono reveal">Selected work</h2>
-    <p class="sub reveal">Labs and public projects. Each one links to the code.</p>
+    <p class="sub reveal">Labs and public projects, with the code for everything already started.</p>
     <div class="work">
       <a class="card reveal tilt" href="https://github.com/mahadikabhijeet/portfolio/tree/main/labs/01-ai-cost-per-user">
         <span class="k mono">LAB 01 · RESEARCH · IN PROGRESS</span>
         <h3>What does one AI request really cost?</h3>
-        <p>The same 5 everyday tasks run on local models, then priced against paid APIs. Where self-hosting wins, and what happens when cloud credits run out.</p>
+        <p>The same 5 everyday tasks run on local models. Next step: price them against paid APIs and see where self-hosting wins.</p>
         <div class="tags"><span class="tag">LLMOps</span><span class="tag">Unit economics</span><span class="tag">Ollama</span></div>
       </a>
       <a class="card reveal tilt" href="https://github.com/mahadikabhijeet/zero-to-llmops">
@@ -403,9 +406,9 @@
         <div class="tags"><span class="tag">DevOps</span><span class="tag">Teaching</span></div>
       </a>
       <a class="card reveal tilt" href="https://github.com/mahadikabhijeet/aeroponics">
-        <span class="k mono">HARDWARE · BUILT IN THE OPEN</span>
+        <span class="k mono">HARDWARE · PROTOTYPE</span>
         <h3>Balcony aeroponic tower</h3>
-        <p>ESP8266 and FastAPI monitoring and pump control, built and debugged in the open.</p>
+        <p>ESP8266 and FastAPI monitoring and pump control. Healthy dashboard, rotted roots, good lessons. All public.</p>
         <div class="tags"><span class="tag">Electronics</span><span class="tag">IoT</span></div>
       </a>
       <div class="card reveal tilt">
@@ -415,13 +418,55 @@
         <div class="tags"><span class="tag">LLMOps</span><span class="tag">Cost</span></div>
       </div>
     </div>
+    <p class="label mono reveal" style="margin-top:40px">How it was done</p>
+    <div class="list reveal">
+      <div class="row"><a href="/writing/s3-glacier-cost-traps/">You moved it to Glacier. The bill went up. A calculator shows why</a><span>FinOps · Tool</span></div>
+      <div class="row"><a href="/writing/small-models-in-production/">Do not put thinking models in production</a><span>LLMOps</span></div>
+      <div class="row"><a href="/work/release-pipeline-rate-limits/">Releasing to 150 services without tripping the rate limit</a><span>DevOps · Lab 03</span></div>
+      <div class="row"><a href="/work/zero-downtime-database-upgrade/">Upgrading a production database while users keep working</a><span>SRE</span></div>
+      <div class="row"><a href="/work/aws-cost-reduction/">Taking about $192K a year off an AWS bill</a><span>CloudOps · FinOps</span></div>
+      <div class="row"><a href="/work/ai-agents-for-operations/">AI agents for operations: what I trust them with</a><span>AIOps · FDE</span></div>
+      <div class="row"><a href="/learn/zero-to-llmops/">Zero to LLMOps, phase by phase</a><span>Free course</span></div>
+      <div class="row"><a href="/writing/notes-from-bengaluru/">A data lake lab, a solo founder and my nervous job title</a><span>Field notes</span></div>
+      <div class="row"><a href="/about/">CloudOps, DevOps, SRE, platform or FDE: what I have done in each</a><span>About</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="builds">
+    <h2 class="title mono reveal">Software you can hold</h2>
+    <p class="sub reveal">Cyber-physical work: designed in CAD, printed, soldered and programmed at home.</p>
+    <div class="work">
+      <a class="card reveal tilt" href="/builds/#ticker">
+        <img class="shot" src="/assets/img/builds/desk-ticker.jpg" width="1200" height="900" alt="Green 3D-printed desk display with a red knob showing the NIFTY 50 index" loading="lazy">
+        <span class="k mono">ESP32 · WORKING · PHOTO</span>
+        <h3>A desk ticker with a real knob</h3>
+        <p>Markets, crypto or your YouTube channel. The network and the screen run on separate cores, so a slow web request does not freeze the knob.</p>
+      </a>
+      <a class="card reveal tilt" href="/builds/#saber">
+        <img class="shot" src="/assets/img/builds/saber-parts.jpg" width="1200" height="900" alt="CAD render of two printed light blade parts" loading="lazy">
+        <span class="k mono">ARDUINO · IN ASSEMBLY · RENDER</span>
+        <h3>An LED light blade on 1 KB of RAM</h3>
+        <p>240 LEDs, motion and sound on a tiny chip, with a current limit and a low-battery warning in the firmware.</p>
+      </a>
+    </div>
+    <p class="reveal"><a href="/builds/">All builds: battery pack, aeroponic tower and kukri stand →</a></p>
+  </section>
+
+  <section class="sec reveal" id="help">
+    <h2 class="title mono">Bring me a hard one</h2>
+    <p class="sub">Three problems I enjoy. If one is yours, book a call and bring the messy version.</p>
+    <div class="list">
+      <div class="row"><strong>The cloud bill grows faster than the users.</strong><span>Find what is idle, what is oversized and who should own it.</span></div>
+      <div class="row"><strong>Release day scares everyone.</strong><span>Make it boring: parallel, paced and easy to undo.</span></div>
+      <div class="row"><strong>The AI demo works. Production does not.</strong><span>Shrink the task, test it and keep a person where it matters.</span></div>
+    </div>
   </section>
 
   <section class="sec reveal" id="tracks">
-    <p class="label mono">Tracks · this decade</p>
+    <p class="label mono">What I plan to work on this decade</p>
     <div class="list">
-      <div class="row"><span>Cloud, DevOps, SRE, platform, FDE, AIOps, LLMOps</span><span>Now</span></div>
-      <div class="row"><span>Electronics</span><span>Next</span></div>
+      <div class="row"><span>Cloud, DevOps, SRE, platform, forward deployed work, AI for operations, LLMOps</span><span>Now</span></div>
+      <div class="row"><span>Electronics and 3D printing</span><span>Now, after hours</span></div>
       <div class="row"><span>Agriculture</span><span>Later</span></div>
       <div class="row"><span>Sustainability</span><span>Later</span></div>
       <div class="row"><span>Baking</span><span>Later</span></div>
@@ -441,7 +486,7 @@
     </div>
   </section>
 
-  <footer><span>© <span id="yr">2026</span> Abhijeet Mahadik</span><span>Built by hand · hosted on GitHub Pages</span></footer>
+  <footer><span>© <span id="yr">2026</span> Abhijeet Mahadik</span><span>Built with AI, checked by me · hosted on GitHub Pages</span></footer>
 </main>
 
 <script>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upgrading a production database with no user impact</title>
+<meta name="description" content="How a blue-green database upgrade pipeline works: parallel infrastructure, snapshot, upgrade, sync and traffic switch, with the checks that decide whether to go ahead.">
+<meta name="author" content="Abhijeet Mahadik">
+<link rel="canonical" href="https://abhijeetmahadik.com/work/zero-downtime-database-upgrade/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Abhijeet Mahadik">
+<meta property="og:title" content="Upgrading a production database with no user impact">
+<meta property="og:description" content="How a blue-green database upgrade pipeline works: parallel infrastructure, snapshot, upgrade, sync and traffic switch, with the checks that decide whether to go ahead.">
+<meta property="og:url" content="https://abhijeetmahadik.com/work/zero-downtime-database-upgrade/">
+<meta property="og:image" content="https://abhijeetmahadik.com/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/page.css">
+<script>try{const s=localStorage.getItem('theme');if(s)document.documentElement.dataset.theme=s}catch(e){}</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "@id": "https://abhijeetmahadik.com/work/zero-downtime-database-upgrade/#main",
+   "url": "https://abhijeetmahadik.com/work/zero-downtime-database-upgrade/",
+   "description": "How a blue-green database upgrade pipeline works: parallel infrastructure, snapshot, upgrade, sync and traffic switch, with the checks that decide whether to go ahead.",
+   "inLanguage": "en",
+   "headline": "Upgrading a production database while users keep working",
+   "author": {
+    "@id": "https://abhijeetmahadik.com/#person",
+    "@type": "Person",
+    "name": "Abhijeet Mahadik",
+    "url": "https://abhijeetmahadik.com/"
+   },
+   "datePublished": "2026-12-31",
+   "dateModified": "2026-12-31",
+   "image": "https://abhijeetmahadik.com/assets/img/og.jpg"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://abhijeetmahadik.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Upgrading a production database while users keep working",
+     "item": "https://abhijeetmahadik.com/work/zero-downtime-database-upgrade/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="/" aria-label="Abhijeet Mahadik, home"><span class="mark mono">am<span class="cursor"></span></span><span class="mono">abhijeet mahadik</span></a>
+  <div class="links"><a href="/#journey">Experience</a><a href="/#work">Work</a><a href="/builds/">Builds</a><a href="/about/">About</a><a href="/#contact">Contact</a></div>
+  <button class="btn" id="theme" aria-label="Toggle light and dark theme">◐</button>
+</div></nav>
+<main class="wrap">
+<article>
+<header><p class="kicker mono">SRE · Case note</p>
+<h1 class="mono">Upgrading a production database while users keep working</h1>
+<p class="by">By <a href="/about/">Abhijeet Mahadik</a> · updated <time datetime="2026-12-31">31 December 2026</time></p></header>
+<div class="short"><p>Do not upgrade the database people are using. Build a second one from a snapshot, upgrade that, keep it in sync, test it, and then move the traffic. Decide before you switch how you would go back.</p></div>
+
+<h2>Where this comes from</h2>
+<p>At Talentica Software I built an upgrade pipeline for a production database. It ran in six steps, and users kept working through it: parallel infrastructure, snapshot, new database, upgrade, sync, traffic switch. This page explains why each step is there. The checks are general advice, not a copy of that system.</p>
+
+<h2>The six steps</h2>
+<ol>
+<li><strong>Build parallel infrastructure.</strong> Same network, access rules, parameters and alerts as the live side. Create it from code, so that a missed setting shows up as a difference and not as an outage.</li>
+<li><strong>Take a snapshot.</strong> First make sure the database will keep its change log long enough. Then write down the exact position of the snapshot in that log. The sync in step five has to start from that point.</li>
+<li><strong>Create the new database from the snapshot.</strong> The live one is not touched. This also proves that your backup can be restored.</li>
+<li><strong>Upgrade the new one.</strong> If it fails, delete it and try again. Nobody outside the team notices.</li>
+<li><strong>Sync the changes made since the snapshot.</strong> Keep it running until the gap is close to zero and stays there under normal load.</li>
+<li><strong>Switch the traffic.</strong> Pause writes for a moment, let the last changes arrive, and point the application at the new side.</li>
+</ol>
+
+<h2>Go or no-go before the switch</h2>
+<div class="scroll"><table>
+<tr><th>Check</th><th>Go</th><th>Stop</th></tr>
+<tr><td>Sync gap</td><td>Near zero through a busy hour</td><td>Growing, or jumping under load</td></tr>
+<tr><td>Data</td><td>Row counts and sample checksums match on the big tables</td><td>Any difference nobody can explain</td></tr>
+<tr><td>Queries</td><td>The slowest important queries are as fast as before</td><td>A changed query plan makes one of them slow</td></tr>
+<tr><td>Sequences and jobs</td><td>ID counters are ahead, scheduled jobs run on one side only</td><td>The same job would run twice</td></tr>
+<tr><td>Way back</td><td>Written, timed and rehearsed</td><td>"We will restore the backup"</td></tr>
+</table></div>
+
+<h2>The step people forget</h2>
+<p>Going back is easy only until the new database accepts its first write. After that the old one is out of date. Either sync in the other direction for a while, or agree on a time after which you only fix forward. Decide this before the switch, not during it.</p>
+
+<h2>When I would not do this</h2>
+<ul>
+<li>The business can accept a planned 20-minute stop at night. A simple upgrade in place has fewer parts that can fail.</li>
+<li>The database is so large that a second copy for some days costs more than the stop would.</li>
+<li>The application writes in ways your sync tool cannot carry, such as tables without a primary key.</li>
+</ul>
+<p>If you use a managed service, look at its own tool first. Amazon RDS has <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments.html">Blue/Green Deployments</a>, which follow the same idea.</p>
+
+<h2>Common questions</h2>
+<h3>Is it really zero downtime?</h3>
+<p>There is usually a short pause in writes at the switch. If the application retries failed writes, users do not see it. If it does not, fix that before the upgrade.</p>
+<h3>How is this different from a read replica?</h3>
+<p>A replica is normally the same version and follows the main database. Here the second side runs a newer version, so it must accept changes from an older one. Check that your engine and versions support that.</p>
+<div class="next">Next: <a href="/work/aws-cost-reduction/">where the money goes on an AWS bill</a>.</div>
+</article>
+<footer><span>© 2026 Abhijeet Mahadik</span><span><a href="/">Home</a> · <a href="https://github.com/mahadikabhijeet" rel="me noopener">GitHub</a> · <a href="https://www.linkedin.com/in/abhijeetmahadik" rel="me noopener">LinkedIn</a> · <a href="mailto:hi@abhijeetmahadik.com">Email</a></span></footer>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}};
+</script>
+</body>
+</html>

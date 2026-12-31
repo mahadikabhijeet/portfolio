@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do not put thinking models in production: use small ones</title>
+<meta name="description" content="Why production AI should run small, cheap models on a clearly defined task, where large models earn their price, and a simple way to choose between them.">
+<meta name="author" content="Abhijeet Mahadik">
+<link rel="canonical" href="https://abhijeetmahadik.com/writing/small-models-in-production/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Abhijeet Mahadik">
+<meta property="og:title" content="Do not put thinking models in production: use small ones">
+<meta property="og:description" content="Why production AI should run small, cheap models on a clearly defined task, where large models earn their price, and a simple way to choose between them.">
+<meta property="og:url" content="https://abhijeetmahadik.com/writing/small-models-in-production/">
+<meta property="og:image" content="https://abhijeetmahadik.com/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/page.css">
+<script>try{const s=localStorage.getItem('theme');if(s)document.documentElement.dataset.theme=s}catch(e){}</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://abhijeetmahadik.com/writing/small-models-in-production/#main",
+   "url": "https://abhijeetmahadik.com/writing/small-models-in-production/",
+   "description": "Why production AI should run small, cheap models on a clearly defined task, where large models earn their price, and a simple way to choose between them.",
+   "inLanguage": "en",
+   "headline": "Do not put thinking models in production",
+   "author": {
+    "@id": "https://abhijeetmahadik.com/#person",
+    "@type": "Person",
+    "name": "Abhijeet Mahadik",
+    "url": "https://abhijeetmahadik.com/"
+   },
+   "datePublished": "2026-12-31",
+   "dateModified": "2026-12-31",
+   "image": "https://abhijeetmahadik.com/assets/img/og.jpg"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://abhijeetmahadik.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Do not put thinking models in production",
+     "item": "https://abhijeetmahadik.com/writing/small-models-in-production/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="/" aria-label="Abhijeet Mahadik, home"><span class="mark mono">am<span class="cursor"></span></span><span class="mono">abhijeet mahadik</span></a>
+  <div class="links"><a href="/#journey">Experience</a><a href="/#work">Work</a><a href="/builds/">Builds</a><a href="/about/">About</a><a href="/#contact">Contact</a></div>
+  <button class="btn" id="theme" aria-label="Toggle light and dark theme">◐</button>
+</div></nav>
+<main class="wrap">
+<article>
+<header><p class="kicker mono">LLMOps · Opinion</p>
+<h1 class="mono">Do not put thinking models in production</h1>
+<p class="by">By <a href="/about/">Abhijeet Mahadik</a> · updated <time datetime="2026-12-31">31 December 2026</time></p></header>
+<div class="short"><p>Production should run a small or older model on a clearly defined task with a clear expected result. Keep the large thinking models for design work, and check their output yourself.</p></div>
+
+<h2>Where this comes from</h2>
+<p>For a few quiet months I studied how AI systems search documents, use tools and run many steps without a human. I built myself a "second brain" with agents and skills. Then I took a month off, went to community meetups and watched what people are really building. I <a href="https://www.linkedin.com/feed/update/urn:li:activity:7525881753673134081/">posted the lessons on LinkedIn</a> in November 2026. This is the longer version.</p>
+
+<h2>Why small wins in production</h2>
+<ul>
+<li><strong>You can test it.</strong> A narrow task has a right answer. If you cannot write down the expected result, a larger model will not save you. It will only be wrong more politely.</li>
+<li><strong>It is quick.</strong> A model that thinks for twenty seconds is a poor fit for a user who waits two.</li>
+<li><strong>The cost stays predictable.</strong> Thinking models vary a lot in how much they write, and you pay for every word of it.</li>
+<li><strong>You can move.</strong> A small, well-described task can go to another provider, or to an open model on your own machine.</li>
+</ul>
+
+<h2>Which model for which job</h2>
+<div class="scroll"><table>
+<tr><th>Job</th><th>Model</th><th>Who checks</th></tr>
+<tr><td>Sort, extract, summarise, route</td><td>Small model, hosted or open</td><td>Automatic tests on known cases</td></tr>
+<tr><td>Everyday coding</td><td>Middle tier, even a few versions old</td><td>Tests, then you</td></tr>
+<tr><td>Architecture and system design</td><td>The largest you can get</td><td>You, line by line</td></tr>
+<tr><td>Anything a simple rule can do</td><td>No model</td><td>A unit test</td></tr>
+</table></div>
+<p>The last row is the one people skip. The cheapest AI call is the one you did not need.</p>
+
+<h2>How to move a feature down to a smaller model</h2>
+<ol>
+<li>Collect 50 real inputs, and write the answer you want for each one.</li>
+<li>Run the large model. If it fails, the task is not clear yet. Fix the task, not the model.</li>
+<li>Run the small model on the same 50. Look at the failures and not only at the score.</li>
+<li>Split the step that fails into two smaller ones, and try again.</li>
+<li>Keep the 50 cases. They are your alarm for the next model change.</li>
+</ol>
+
+<h2>Learn system design, not syntax</h2>
+<p>Syntax is the part AI does well. The part that stays yours is knowing which pieces a system needs, what happens when one of them stops, and what it will cost. Read other people's code, and use AI as a personal tutor to understand it.</p>
+<p>A model can give you an answer. Judgement and accountability stay with the human.</p>
+
+<h2>Common questions</h2>
+<h3>When is a thinking model right for production?</h3>
+<p>When the task is rare, the value of each answer is high, nobody is waiting, and a person reads the result. A weekly review of an incident fits. A chat reply does not.</p>
+<h3>Are open models good enough?</h3>
+<p>For narrow tasks, often yes. Test on your own cases. I am measuring speed and cost in <a href="https://github.com/mahadikabhijeet/portfolio/tree/main/labs/01-ai-cost-per-user">Lab 01</a>, which is still in progress.</p>
+<div class="next">Next: <a href="/work/ai-agents-for-operations/">what I trust AI agents with</a>.</div>
+</article>
+<footer><span>© 2026 Abhijeet Mahadik</span><span><a href="/">Home</a> · <a href="https://github.com/mahadikabhijeet" rel="me noopener">GitHub</a> · <a href="https://www.linkedin.com/in/abhijeetmahadik" rel="me noopener">LinkedIn</a> · <a href="mailto:hi@abhijeetmahadik.com">Email</a></span></footer>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}};
+</script>
+</body>
+</html>

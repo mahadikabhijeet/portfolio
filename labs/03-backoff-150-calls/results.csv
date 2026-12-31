@@ -1,0 +1,5 @@
+rule,median_finish_s,worst_finish_s,median_refused_calls
+fixed 1 s,9.1,9.2,675
+exponential,111.7,111.7,738
+exponential + full jitter,19.5,26.2,542
+"paced, no retries needed",9.9,9.9,0

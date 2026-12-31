@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutting an AWS bill by about $192K a year: the method</title>
+<meta name="description" content="How a CloudOps engineer took about $192K a year off an AWS bill: old S3 data, orphaned resources and right-sizing, in the order worth doing, and how to prove it.">
+<meta name="author" content="Abhijeet Mahadik">
+<link rel="canonical" href="https://abhijeetmahadik.com/work/aws-cost-reduction/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Abhijeet Mahadik">
+<meta property="og:title" content="Cutting an AWS bill by about $192K a year: the method">
+<meta property="og:description" content="How a CloudOps engineer took about $192K a year off an AWS bill: old S3 data, orphaned resources and right-sizing, in the order worth doing, and how to prove it.">
+<meta property="og:url" content="https://abhijeetmahadik.com/work/aws-cost-reduction/">
+<meta property="og:image" content="https://abhijeetmahadik.com/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/page.css">
+<script>try{const s=localStorage.getItem('theme');if(s)document.documentElement.dataset.theme=s}catch(e){}</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "@id": "https://abhijeetmahadik.com/work/aws-cost-reduction/#main",
+   "url": "https://abhijeetmahadik.com/work/aws-cost-reduction/",
+   "description": "How a CloudOps engineer took about $192K a year off an AWS bill: old S3 data, orphaned resources and right-sizing, in the order worth doing, and how to prove it.",
+   "inLanguage": "en",
+   "headline": "Taking about $192K a year off an AWS bill",
+   "author": {
+    "@id": "https://abhijeetmahadik.com/#person",
+    "@type": "Person",
+    "name": "Abhijeet Mahadik",
+    "url": "https://abhijeetmahadik.com/"
+   },
+   "datePublished": "2026-12-31",
+   "dateModified": "2026-12-31",
+   "image": "https://abhijeetmahadik.com/assets/img/og.jpg"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://abhijeetmahadik.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Taking about $192K a year off an AWS bill",
+     "item": "https://abhijeetmahadik.com/work/aws-cost-reduction/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="/" aria-label="Abhijeet Mahadik, home"><span class="mark mono">am<span class="cursor"></span></span><span class="mono">abhijeet mahadik</span></a>
+  <div class="links"><a href="/#journey">Experience</a><a href="/#work">Work</a><a href="/builds/">Builds</a><a href="/about/">About</a><a href="/#contact">Contact</a></div>
+  <button class="btn" id="theme" aria-label="Toggle light and dark theme">◐</button>
+</div></nav>
+<main class="wrap">
+<article>
+<header><p class="kicker mono">CloudOps · FinOps · Case note</p>
+<h1 class="mono">Taking about $192K a year off an AWS bill</h1>
+<p class="by">By <a href="/about/">Abhijeet Mahadik</a> · updated <time datetime="2026-12-31">31 December 2026</time></p></header>
+<div class="short"><p>The savings came from ordinary work: S3 lifecycle policies, scripts that find resources nobody owns, and right-sizing servers and clusters. The hard part is not finding waste. It is proving that something is safe to remove, and that the bill really fell.</p></div>
+
+<h2>What I did</h2>
+<p>At Druva I cut AWS spend by about $192K a year, roughly $16K a month. I automated S3 lifecycle policies, wrote Python that finds orphaned resources across regions, and right-sized EC2 instances and clusters. I also built a cost reporting pipeline with Athena and Python that cut the manual processing time by 90%. I do not publish the split between these, because it is company data.</p>
+
+<h2>The order I would work in</h2>
+<ol>
+<li><strong>Things nobody uses.</strong> Unattached disks, old snapshots, idle load balancers, unused addresses. The risk is low if you check ownership first. Search every region, because forgotten things live where nobody looks.</li>
+<li><strong>Old data in expensive storage.</strong> Move or expire objects by rule. Look for unfinished uploads and old object versions, which do not show in a normal file listing.</li>
+<li><strong>Machines that are too big.</strong> Look at memory, disk and network as well as CPU. Go down one size, watch a full business cycle, then go again.</li>
+<li><strong>Discounts for committed use, last.</strong> If you commit before cleaning up, you promise to pay for the waste.</li>
+</ol>
+
+<h2>A safe first S3 rule</h2>
+<p>This rule removes only the parts of uploads that never finished. No complete object is touched.</p>
+<pre><code>{
+  "Rules": [{
+    "ID": "remove-unfinished-uploads",
+    "Status": "Enabled",
+    "Filter": {},
+    "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 7 }
+  }]
+}</code></pre>
+<p>Applying a lifecycle configuration replaces the whole existing one, so read the current rules first and add to them. AWS documents <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html">how lifecycle rules behave</a>. Before moving data to a colder class, check the minimum storage time and the cost of reading it back. Many small objects can cost more to move than they save.</p>
+
+<h2>How to prove a saving</h2>
+<ul>
+<li>Write down the cost of that one item for the last full month <strong>before</strong> the change.</li>
+<li>Compare with the first full month after, for the same item and not for the whole bill.</li>
+<li>Divide by something real, such as gigabytes stored or active customers. A bill can rise while the business becomes more efficient.</li>
+<li>Count a saving once. If two teams report the same one, nobody trusts the next report.</li>
+</ul>
+
+<h2>What I leave alone</h2>
+<p>Backups under a legal or customer promise. Anything whose owner has not answered. Spare capacity that exists for a failure, even though it looks idle every day. A saving that causes one outage is not a saving.</p>
+
+<h2>Common questions</h2>
+<h3>How do you find orphaned AWS resources?</h3>
+<p>List the resources in every region, then match each one to something that uses it: a server, a tag, a stack, recent traffic. What is left goes to a list with a name and a date. Delete only after that date, and take a snapshot first where you can.</p>
+<h3>What is cloud unit economics?</h3>
+<p>The cost of serving one unit of your business, such as one customer or one gigabyte. It tells you whether growth makes each customer cheaper or more expensive to serve, which the total bill cannot.</p>
+<div class="next">Next: <a href="/work/ai-agents-for-operations/">AI agents that help run operations</a>.</div>
+</article>
+<footer><span>© 2026 Abhijeet Mahadik</span><span><a href="/">Home</a> · <a href="https://github.com/mahadikabhijeet" rel="me noopener">GitHub</a> · <a href="https://www.linkedin.com/in/abhijeetmahadik" rel="me noopener">LinkedIn</a> · <a href="mailto:hi@abhijeetmahadik.com">Email</a></span></footer>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}};
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes from Bengaluru: a data lake lab and a solo founder</title>
+<meta name="description" content="A cloud ops engineer goes to an Apache Iceberg and OLake workshop, meets a founder who runs a company alone with AI agents, and rethinks his own job title.">
+<meta name="author" content="Abhijeet Mahadik">
+<link rel="canonical" href="https://abhijeetmahadik.com/writing/notes-from-bengaluru/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Abhijeet Mahadik">
+<meta property="og:title" content="Notes from Bengaluru: a data lake lab and a solo founder">
+<meta property="og:description" content="A cloud ops engineer goes to an Apache Iceberg and OLake workshop, meets a founder who runs a company alone with AI agents, and rethinks his own job title.">
+<meta property="og:url" content="https://abhijeetmahadik.com/writing/notes-from-bengaluru/">
+<meta property="og:image" content="https://abhijeetmahadik.com/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/page.css">
+<script>try{const s=localStorage.getItem('theme');if(s)document.documentElement.dataset.theme=s}catch(e){}</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://abhijeetmahadik.com/writing/notes-from-bengaluru/#main",
+   "url": "https://abhijeetmahadik.com/writing/notes-from-bengaluru/",
+   "description": "A cloud ops engineer goes to an Apache Iceberg and OLake workshop, meets a founder who runs a company alone with AI agents, and rethinks his own job title.",
+   "inLanguage": "en",
+   "headline": "A data lake lab, a solo founder and my nervous job title",
+   "author": {
+    "@id": "https://abhijeetmahadik.com/#person",
+    "@type": "Person",
+    "name": "Abhijeet Mahadik",
+    "url": "https://abhijeetmahadik.com/"
+   },
+   "datePublished": "2026-12-31",
+   "dateModified": "2026-12-31",
+   "image": "https://abhijeetmahadik.com/assets/img/og.jpg"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://abhijeetmahadik.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "A data lake lab, a solo founder and my nervous job title",
+     "item": "https://abhijeetmahadik.com/writing/notes-from-bengaluru/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="/" aria-label="Abhijeet Mahadik, home"><span class="mark mono">am<span class="cursor"></span></span><span class="mono">abhijeet mahadik</span></a>
+  <div class="links"><a href="/#journey">Experience</a><a href="/#work">Work</a><a href="/builds/">Builds</a><a href="/about/">About</a><a href="/#contact">Contact</a></div>
+  <button class="btn" id="theme" aria-label="Toggle light and dark theme">◐</button>
+</div></nav>
+<main class="wrap">
+<article>
+<header><p class="kicker mono">Field notes · Bengaluru</p>
+<h1 class="mono">A data lake lab, a solo founder and my nervous job title</h1>
+<p class="by">By <a href="/about/">Abhijeet Mahadik</a> · updated <time datetime="2026-12-31">31 December 2026</time></p></header>
+<div class="short"><p>Two things stayed with me from Bengaluru. You can copy a live MySQL database into an open data lake on your own laptop. And one person with good agents can now do the work of a small company, except for the selling.</p></div>
+
+<h2>The workshop, meetup, whatever we wanna call it</h2>
+<p>I have seen how painful data lake costs can be, so the moment I saw "data lake", I was in. The OLake event was mostly for data engineers, with a lot of focus on migrations. And then there was me, the cloud ops guy.</p>
+<p>The lab took data from MySQL into Apache Iceberg with OLake: first a full load, then change data capture. It ran on my own laptop. No cloud. No SaaS. No "contact sales". Completely open source. Next up was throwing Trino at a very high number of records, to see how fast it really is.</p>
+<h3>What those words mean</h3>
+<ul>
+<li><strong>Apache Iceberg</strong> is an open table format. It lets plain files in cheap storage behave like database tables.</li>
+<li><strong>Change data capture</strong> copies only what changed, by reading the database's own log. You do not copy the whole table every night.</li>
+<li><strong>Trino</strong> is a query engine. It runs SQL on those files, and you can switch it off when nobody is asking anything.</li>
+</ul>
+<h3>AI asks small questions</h3>
+<p>I talked with one of the founders about the problems people actually face. AI does not write that one complex query with joins and CASEs like a human does. It goes small query, small query, small query, and eventually reaches the joins and conditions. So a data platform that serves agents must be good at many small questions, and somebody must watch what each one costs.</p>
+<p>I came home with their stickers and a tee that says "90% of my value is below the surface". Finally, a performance review I agree with.</p>
+
+<h2>The founder who is the whole org chart</h2>
+<p>One guy. Doing cold calls. Meanwhile his cloudops and devops tools watch the infrastructure 24x7. Loops go through logs and traces and find bugs in edge cases, and coding agents go ahead and fix them. When an agent cannot fix one, he sits on it, studies where the bug is showing up, and gets it fixed.</p>
+<p>Then come the numbers for investors, the client calls and the networking. He is the developer, the sales guy, the DevOps engineer, the tester and the marketing team. The whole org chart, having lunch alone.</p>
+
+<h2>My take</h2>
+<p>I work in cloud ops, so yes, I can see the irony.</p>
+<ul>
+<li>DevOps and CloudOps as a separate team you hand work to is going to fade. Developers will have their own agents for it from day one.</li>
+<li>Companies will pay a few people who can do everything, and much of the rest of the work will go to AI.</li>
+<li>Speed is the biggest leverage now.</li>
+<li>Selling still will not sort itself out. Sorry, you will have to talk to humans.</li>
+</ul>
+<p>That is one reason I care about <a href="/about/">forward deployed work</a>: engineering, done next to the person who has the problem.</p>
+<div class="next">I first wrote these as posts for <a href="https://www.linkedin.com/in/abhijeetmahadik">LinkedIn</a>. Next: <a href="/writing/small-models-in-production/">why production should run small models</a>.</div>
+</article>
+<footer><span>© 2026 Abhijeet Mahadik</span><span><a href="/">Home</a> · <a href="https://github.com/mahadikabhijeet" rel="me noopener">GitHub</a> · <a href="https://www.linkedin.com/in/abhijeetmahadik" rel="me noopener">LinkedIn</a> · <a href="mailto:hi@abhijeetmahadik.com">Email</a></span></footer>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}};
+</script>
+</body>
+</html>

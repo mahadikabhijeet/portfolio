@@ -1,0 +1,25 @@
+case,rule,median_finish_s,median_refused_calls
+as above,fixed 1 s,9.1,675
+as above,exponential,111.7,738
+as above,exponential + full jitter,19.5,542
+as above,"paced, no retries needed",9.9,0
+50 callers,fixed 1 s,3.1,60
+50 callers,exponential,3.6,74
+50 callers,exponential + full jitter,4.5,86
+50 callers,"paced, no retries needed",3.3,0
+500 callers,fixed 1 s,33.4,8008
+500 callers,exponential,551.9,7984
+500 callers,exponential + full jitter,43.0,2826
+500 callers,"paced, no retries needed",33.3,0
+"5 calls a second, burst 5",fixed 1 s,29.4,2175
+"5 calls a second, burst 5",exponential,511.9,2262
+"5 calls a second, burst 5",exponential + full jitter,40.1,820
+"5 calls a second, burst 5","paced, no retries needed",29.8,0
+"50 calls a second, burst 50",fixed 1 s,2.1,149
+"50 calls a second, burst 50",exponential,3.6,197
+"50 calls a second, burst 50",exponential + full jitter,4.7,225
+"50 calls a second, burst 50","paced, no retries needed",3.0,0
+"15 a second, burst only 5",fixed 1 s,29.4,2112
+"15 a second, burst only 5",exponential,491.9,2112
+"15 a second, burst only 5",exponential + full jitter,19.9,595
+"15 a second, burst only 5","paced, no retries needed",9.9,0

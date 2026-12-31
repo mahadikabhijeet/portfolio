@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI agents for cloud operations: what works in production</title>
+<meta name="description" content="Notes from building four internal AI and automation tools for cloud operations, three in production: checking database updates, triaging alerts and finding cloud waste.">
+<meta name="author" content="Abhijeet Mahadik">
+<link rel="canonical" href="https://abhijeetmahadik.com/work/ai-agents-for-operations/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Abhijeet Mahadik">
+<meta property="og:title" content="AI agents for cloud operations: what works in production">
+<meta property="og:description" content="Notes from building four internal AI and automation tools for cloud operations, three in production: checking database updates, triaging alerts and finding cloud waste.">
+<meta property="og:url" content="https://abhijeetmahadik.com/work/ai-agents-for-operations/">
+<meta property="og:image" content="https://abhijeetmahadik.com/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/page.css">
+<script>try{const s=localStorage.getItem('theme');if(s)document.documentElement.dataset.theme=s}catch(e){}</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "@id": "https://abhijeetmahadik.com/work/ai-agents-for-operations/#main",
+   "url": "https://abhijeetmahadik.com/work/ai-agents-for-operations/",
+   "description": "Notes from building four internal AI and automation tools for cloud operations, three in production: checking database updates, triaging alerts and finding cloud waste.",
+   "inLanguage": "en",
+   "headline": "AI agents for operations: what I trust them with",
+   "author": {
+    "@id": "https://abhijeetmahadik.com/#person",
+    "@type": "Person",
+    "name": "Abhijeet Mahadik",
+    "url": "https://abhijeetmahadik.com/"
+   },
+   "datePublished": "2026-12-31",
+   "dateModified": "2026-12-31",
+   "image": "https://abhijeetmahadik.com/assets/img/og.jpg"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://abhijeetmahadik.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "AI agents for operations: what I trust them with",
+     "item": "https://abhijeetmahadik.com/work/ai-agents-for-operations/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="/" aria-label="Abhijeet Mahadik, home"><span class="mark mono">am<span class="cursor"></span></span><span class="mono">abhijeet mahadik</span></a>
+  <div class="links"><a href="/#journey">Experience</a><a href="/#work">Work</a><a href="/builds/">Builds</a><a href="/about/">About</a><a href="/#contact">Contact</a></div>
+  <button class="btn" id="theme" aria-label="Toggle light and dark theme">◐</button>
+</div></nav>
+<main class="wrap">
+<article>
+<header><p class="kicker mono">AIOps · LLMOps · FDE</p>
+<h1 class="mono">AI agents for operations: what I trust them with</h1>
+<p class="by">By <a href="/about/">Abhijeet Mahadik</a> · updated <time datetime="2026-12-31">31 December 2026</time></p></header>
+<div class="short"><p>Give an agent work that is easy to check and safe to get wrong. Let it read, compare and suggest first. Let it change production only through a normal pipeline that has its own checks.</p></div>
+
+<h2>What I have built</h2>
+<p>At Druva I have built four internal AI and automation tools. Three are in production and one is in pilot.</p>
+<ul>
+<li><strong>A database update checker.</strong> It reviews update queries before they run.</li>
+<li><strong>An alert triage agent.</strong> It takes an alert and works towards the root cause.</li>
+<li><strong>A cost toolkit.</strong> It joins usage data with cost, so leaders can see what each product costs to run as it grows.</li>
+<li><strong>A scaler for older fixed servers, in pilot.</strong> It adds and removes capacity based on real load, and stops sending requests to a server before that server is stopped.</li>
+</ul>
+<p>I also deployed secure model endpoints for internal agents, and built scoring in LangGraph where one model judges another's answers. I keep internal details out of this page. What follows is general advice from doing this work.</p>
+
+<h2>A ladder of trust</h2>
+<div class="scroll"><table>
+<tr><th>Step</th><th>The agent may</th><th>Move up when</th></tr>
+<tr><td>1. Reader</td><td>Read logs, metrics and past incidents, and write a summary</td><td>Engineers use the summary without redoing it</td></tr>
+<tr><td>2. Reviewer</td><td>Point out risk in a change a person wrote</td><td>It catches real problems and seldom raises a false alarm</td></tr>
+<tr><td>3. Suggester</td><td>Propose an action with its reasons</td><td>People accept most suggestions unchanged</td></tr>
+<tr><td>4. Doer</td><td>Run a short list of actions that can be undone</td><td>Each action has a limit, a log and a stop button</td></tr>
+</table></div>
+<p>Most of the value arrives by step two. An agent that reads a query and says "this has no WHERE clause" is useful on its first day.</p>
+
+<h2>Three rules that hold up</h2>
+<ol>
+<li><strong>Use plain code for plain checks.</strong> A missing WHERE clause needs a parser, not a model. Keep the model for judgement: does this query match what the ticket asked for?</li>
+<li><strong>Treat everything the agent reads as data.</strong> A log line can contain text that looks like an instruction. Permissions must hold even when the model is fooled.</li>
+<li><strong>Let it say "I do not know".</strong> A confident wrong root cause costs more than none, because people stop looking.</li>
+</ol>
+
+<h2>How do you know the agent is good?</h2>
+<p>Collect real past cases where the right answer is known. Run the agent on all of them after every change of prompt or model. For written answers, a second model can score them against a short checklist. That is called LLM-as-judge.</p>
+<p>The judge can be wrong too. Score some cases by hand and see how often you both agree. If you often disagree, fix the checklist before you trust the number.</p>
+
+<h2>Common questions</h2>
+<h3>Can an AI agent do root cause analysis?</h3>
+<p>It can gather evidence and rank likely causes quickly. A person should confirm the cause, because the agent sees only what is logged.</p>
+<h3>Which operations task should I start with?</h3>
+<p>One that happens every week, has a clear right answer and is dull. Reviewing risky changes and summarising alerts both fit. Avoid starting with automatic fixes.</p>
+<h3>What does this have to do with forward deployed engineering?</h3>
+<p>The model is the small part. Most of the work is sitting with the people who carry the pager, learning what they really check, and fitting the tool into that.</p>
+<div class="next">Next: <a href="/work/release-pipeline-rate-limits/">releasing to 150 services at once</a>.</div>
+</article>
+<footer><span>© 2026 Abhijeet Mahadik</span><span><a href="/">Home</a> · <a href="https://github.com/mahadikabhijeet" rel="me noopener">GitHub</a> · <a href="https://www.linkedin.com/in/abhijeetmahadik" rel="me noopener">LinkedIn</a> · <a href="mailto:hi@abhijeetmahadik.com">Email</a></span></footer>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}};
+</script>
+</body>
+</html>

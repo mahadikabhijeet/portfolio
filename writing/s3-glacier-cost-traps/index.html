@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moved to S3 Glacier and the bill went up? A cost calculator</title>
+<meta name="description" content="Three reasons a Glacier lifecycle rule can raise your S3 bill: retrieval, minimum storage time and small objects. With a free calculator that runs in your browser.">
+<meta name="author" content="Abhijeet Mahadik">
+<link rel="canonical" href="https://abhijeetmahadik.com/writing/s3-glacier-cost-traps/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Abhijeet Mahadik">
+<meta property="og:title" content="Moved to S3 Glacier and the bill went up? A cost calculator">
+<meta property="og:description" content="Three reasons a Glacier lifecycle rule can raise your S3 bill: retrieval, minimum storage time and small objects. With a free calculator that runs in your browser.">
+<meta property="og:url" content="https://abhijeetmahadik.com/writing/s3-glacier-cost-traps/">
+<meta property="og:image" content="https://abhijeetmahadik.com/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/page.css">
+<script>try{const s=localStorage.getItem('theme');if(s)document.documentElement.dataset.theme=s}catch(e){}</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "@id": "https://abhijeetmahadik.com/writing/s3-glacier-cost-traps/#main",
+   "url": "https://abhijeetmahadik.com/writing/s3-glacier-cost-traps/",
+   "description": "Three reasons a Glacier lifecycle rule can raise your S3 bill: retrieval, minimum storage time and small objects. With a free calculator that runs in your browser.",
+   "inLanguage": "en",
+   "headline": "You moved it to Glacier. The bill went up. Here is why.",
+   "author": {
+    "@id": "https://abhijeetmahadik.com/#person",
+    "@type": "Person",
+    "name": "Abhijeet Mahadik",
+    "url": "https://abhijeetmahadik.com/"
+   },
+   "datePublished": "2026-12-31",
+   "dateModified": "2026-12-31",
+   "image": "https://abhijeetmahadik.com/assets/img/og.jpg"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://abhijeetmahadik.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "You moved it to Glacier. The bill went up. Here is why.",
+     "item": "https://abhijeetmahadik.com/writing/s3-glacier-cost-traps/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="/" aria-label="Abhijeet Mahadik, home"><span class="mark mono">am<span class="cursor"></span></span><span class="mono">abhijeet mahadik</span></a>
+  <div class="links"><a href="/#journey">Experience</a><a href="/#work">Work</a><a href="/builds/">Builds</a><a href="/about/">About</a><a href="/#contact">Contact</a></div>
+  <button class="btn" id="theme" aria-label="Toggle light and dark theme">◐</button>
+</div></nav>
+<main class="wrap">
+<article>
+<header><p class="kicker mono">FinOps · Calculator</p>
+<h1 class="mono">You moved it to Glacier. The bill went up. Here is why.</h1>
+<p class="by">By <a href="/about/">Abhijeet Mahadik</a> · updated <time datetime="2026-12-31">31 December 2026</time></p></header>
+<div class="short"><p>Colder storage is cheap to keep and expensive to touch. It can cost more than S3 Standard if you read the data, delete it early, or store many small files. Put your own numbers in below.</p></div>
+
+<h2 id="calculator">Calculator: S3 Standard against four colder classes</h2>
+<form id="calc" class="calc" onsubmit="return false">
+<label>Data size, in GB <input id="gb" type="number" min="1" max="100000000" value="10000" inputmode="decimal"></label>
+<label>Average object size, in KB <input id="kb" type="number" min="1" max="5000000000" value="50" inputmode="decimal"></label>
+<label>Days you keep it <input id="days" type="number" min="1" max="3650" value="365" inputmode="numeric"></label>
+<label>Times you read all of it back <input id="reads" type="number" min="0" max="1000" step="0.1" value="0" inputmode="decimal"></label>
+</form>
+<div class="scroll"><table><thead><tr><th>Class</th><th>Total cost</th><th>Against Standard</th></tr></thead><tbody id="out"><tr><td colspan="3">The calculator needs JavaScript.</td></tr></tbody></table></div>
+<p id="verdict" aria-live="polite"></p>
+<p>It assumes one batch, moved to the colder class on day one by a lifecycle rule and deleted at the end. Small objects are moved too, which on a new rule needs a size filter you set yourself. It uses US East list prices from November 2026 and standard retrieval speed. It leaves out upload and data transfer charges, the temporary copy made when you restore from an archive class, the lower Standard rate above 50 TB, and your discounts. Your data stays in your browser.</p>
+
+<h2>Trap 1: someone reads it</h2>
+<p>Every colder class charges per gigabyte to read. Searching one year of logs, 120 TB, once in Glacier Instant Retrieval costs about $3,600 for retrieval alone. Ask who will want this data, and how often, before you move it.</p>
+
+<h2>Trap 2: it is deleted too early</h2>
+<p>Colder classes have a minimum stay: 30 days for Standard-IA, 90 for the two Glacier Retrieval classes and 180 for Deep Archive. Delete 10 TB after 15 days in Deep Archive and you still pay for 180: about $59 in storage, and not $5.</p>
+<p>A backup chain that keeps the last seven daily snapshots is the classic case. Each copy lives for a week and is billed for one to six months. At list prices, every colder class costs more than Standard here.</p>
+
+<h2>Trap 3: the files are small</h2>
+<p>You pay per object to move data. Glacier Flexible Retrieval and Deep Archive also add 40 KB of overhead to each object. Take 10 TB kept for a year. As 50 KB files, moving it to Deep Archive costs about four times as much as leaving it in Standard. As 128 MB files, the same move saves more than 90%.</p>
+<p>AWS now protects you from part of this. Since September 2024, lifecycle rules <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html">skip objects under 128 KB by default</a>. Older rules keep the old behaviour until someone edits them, so check yours.</p>
+
+<h2>My rule</h2>
+<p>Move only data that is rarely read <strong>and</strong> will be removed by an expiry date, not by hand. Before that, take the boring wins, which need no colder class at all:</p>
+<ul>
+<li>Remove unfinished uploads after 7 days.</li>
+<li>Expire old object versions and keep the newest few.</li>
+<li>Clean up delete markers that point to nothing.</li>
+<li>Do not turn on versioning without a reason.</li>
+</ul>
+
+<h2>Common questions</h2>
+<h3>Is Glacier always cheaper than S3 Standard?</h3>
+<p>No. It is cheaper per gigabyte each month. Reading, early deletion and small objects can add more than you save.</p>
+<h3>What should I use if I do not know how often data is read?</h3>
+<p>Look at S3 Intelligent-Tiering. It has no retrieval fee, but it charges a small monthly fee for each object it watches, and objects under 128 KB never move to a cheaper level.</p>
+<div class="next">This grew out of a post I wrote on <a href="https://www.linkedin.com/in/abhijeetmahadik">LinkedIn</a>. Next: <a href="/work/aws-cost-reduction/">how I took about $192K a year off an AWS bill</a>.</div>
+<script>
+// US East list prices, November 2026: storage $/GB-month, move $/1000 objects, read $/GB, read request $/1000, minimum days, minimum KB, overhead
+const S3 = [
+  ['Standard', .023, 0, 0, .0004, 0, 0, false],
+  ['Standard-IA', .0125, .01, .01, .001, 30, 128, false],
+  ['Glacier Instant Retrieval', .004, .02, .03, .01, 90, 128, false],
+  ['Glacier Flexible Retrieval', .0036, .03, .01, .05, 90, 0, true],
+  ['Glacier Deep Archive', .00099, .05, .02, .10, 180, 0, true]];
+function s3cost(c, gb, kb, days, reads) {
+  const [, store, move, read, req, minDays, minKb, extra] = c, n = gb * 1e6 / kb, months = Math.max(days, minDays) / (365 / 12);
+  const billed = n * Math.max(kb, minKb) / 1e6;
+  let total = billed * store * months + n / 1000 * move + reads * (gb * read + n / 1000 * req);
+  if (extra) total += n * 32 / 1e6 * store * months + n * 8 / 1e6 * .023 * months;
+  return total;
+}
+if (typeof document !== 'undefined') (() => {
+  const $ = id => document.getElementById(id), money = v => '$' + v.toLocaleString('en-US', { maximumFractionDigits: v < 100 ? 2 : 0 });
+  const go = () => {
+    const v = ['gb', 'kb', 'days', 'reads'].map(i => $(i).valueAsNumber), out = $('out');
+    if (v.some(x => !isFinite(x) || x < 0) || !v[0] || !v[1] || !v[2]) { $('verdict').textContent = 'Fill in all four numbers. The first three must be above zero.'; return; }
+    const r = S3.map(c => [c[0], s3cost(c, ...v)]), base = r[0][1], best = r.reduce((a, b) => b[1] < a[1] ? b : a);
+    out.textContent = '';
+    for (const [name, cost] of r) {
+      const tr = out.insertRow(), d = Math.round((cost / base - 1) * 100); if (name === best[0]) tr.className = 'best';
+      tr.insertCell().textContent = name; tr.insertCell().textContent = money(cost);
+      tr.insertCell().textContent = name === 'Standard' ? 'baseline' : d === 0 ? 'about the same' : Math.abs(d) + '% ' + (d > 0 ? 'more' : 'less');
+    }
+    $('verdict').textContent = best[0] === 'Standard' ? 'Leave it in Standard. Every colder class costs more for this data.' : 'Cheapest here: ' + best[0] + ', saving ' + money(base - best[1]) + ' against Standard.';
+  };
+  $('calc').addEventListener('input', go); go();
+})();
+</script>
+</article>
+<footer><span>© 2026 Abhijeet Mahadik</span><span><a href="/">Home</a> · <a href="https://github.com/mahadikabhijeet" rel="me noopener">GitHub</a> · <a href="https://www.linkedin.com/in/abhijeetmahadik" rel="me noopener">LinkedIn</a> · <a href="mailto:hi@abhijeetmahadik.com">Email</a></span></footer>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}};
+</script>
+</body>
+</html>

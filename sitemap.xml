@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://abhijeetmahadik.com/</loc><lastmod>2026-12-01</lastmod><priority>1.0</priority></url>
+  <url><loc>https://abhijeetmahadik.com/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://abhijeetmahadik.com/about/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://abhijeetmahadik.com/builds/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://abhijeetmahadik.com/learn/zero-to-llmops/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://abhijeetmahadik.com/work/ai-agents-for-operations/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://abhijeetmahadik.com/work/aws-cost-reduction/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://abhijeetmahadik.com/work/release-pipeline-rate-limits/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://abhijeetmahadik.com/work/zero-downtime-database-upgrade/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://abhijeetmahadik.com/writing/notes-from-bengaluru/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://abhijeetmahadik.com/writing/s3-glacier-cost-traps/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://abhijeetmahadik.com/writing/small-models-in-production/</loc><lastmod>2026-12-31</lastmod></url>
 </urlset>

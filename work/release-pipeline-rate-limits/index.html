@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Releasing to 150 services without hitting API rate limits</title>
+<meta name="description" content="A release pipeline that updates 150 services in parallel hits API limits. A small simulation compares fixed retry, exponential backoff, jitter and pacing, with code.">
+<meta name="author" content="Abhijeet Mahadik">
+<link rel="canonical" href="https://abhijeetmahadik.com/work/release-pipeline-rate-limits/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Abhijeet Mahadik">
+<meta property="og:title" content="Releasing to 150 services without hitting API rate limits">
+<meta property="og:description" content="A release pipeline that updates 150 services in parallel hits API limits. A small simulation compares fixed retry, exponential backoff, jitter and pacing, with code.">
+<meta property="og:url" content="https://abhijeetmahadik.com/work/release-pipeline-rate-limits/">
+<meta property="og:image" content="https://abhijeetmahadik.com/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/page.css">
+<script>try{const s=localStorage.getItem('theme');if(s)document.documentElement.dataset.theme=s}catch(e){}</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "@id": "https://abhijeetmahadik.com/work/release-pipeline-rate-limits/#main",
+   "url": "https://abhijeetmahadik.com/work/release-pipeline-rate-limits/",
+   "description": "A release pipeline that updates 150 services in parallel hits API limits. A small simulation compares fixed retry, exponential backoff, jitter and pacing, with code.",
+   "inLanguage": "en",
+   "headline": "Releasing to 150 services at once, without tripping the rate limit",
+   "author": {
+    "@id": "https://abhijeetmahadik.com/#person",
+    "@type": "Person",
+    "name": "Abhijeet Mahadik",
+    "url": "https://abhijeetmahadik.com/"
+   },
+   "datePublished": "2026-12-31",
+   "dateModified": "2026-12-31",
+   "image": "https://abhijeetmahadik.com/assets/img/og.jpg"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://abhijeetmahadik.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Releasing to 150 services at once, without tripping the rate limit",
+     "item": "https://abhijeetmahadik.com/work/release-pipeline-rate-limits/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="/" aria-label="Abhijeet Mahadik, home"><span class="mark mono">am<span class="cursor"></span></span><span class="mono">abhijeet mahadik</span></a>
+  <div class="links"><a href="/#journey">Experience</a><a href="/#work">Work</a><a href="/builds/">Builds</a><a href="/about/">About</a><a href="/#contact">Contact</a></div>
+  <button class="btn" id="theme" aria-label="Toggle light and dark theme">◐</button>
+</div></nav>
+<main class="wrap">
+<article>
+<header><p class="kicker mono">DevOps · Lab 03</p>
+<h1 class="mono">Releasing to 150 services at once, without tripping the rate limit</h1>
+<p class="by">By <a href="/about/">Abhijeet Mahadik</a> · updated <time datetime="2026-12-31">31 December 2026</time></p></header>
+<div class="short"><p>If 150 jobs call one rate-limited API together, slow them down before the call. In my simulation, pacing finished in 9.9 seconds with no refused calls. Exponential backoff with full jitter took 19.5 seconds. Exponential backoff without jitter took 111.7 seconds. A fixed one-second wait finished a little sooner than pacing, at 9.1 seconds, but had 675 refused calls. With fewer callers or a higher limit, the order of the retry rules changes.</p></div>
+
+<h2>Where this comes from</h2>
+<p>At Druva I built a production push pipeline that applies configuration for 150 services in parallel. It uses exponential backoff to stay inside the limits of AWS Cognito. This page explains the general problem. The simulation below is my own. It contains no employer code, data or settings.</p>
+
+<h2>Why parallel releases hit a wall</h2>
+<p>Running 150 updates one after another is slow, so you run them together. But many cloud control APIs accept only a few calls a second. For example, AWS lists a <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/quotas.html">default limit for Cognito</a> of 15 requests a second, shared by creating, updating and deleting app clients across an account and Region. Each of the three is also capped at 5 a second for one user pool. Send 150 at once and most are refused.</p>
+<p>What happens next depends on your retry rule. If every job waits the same time, they all come back together and most are refused again.</p>
+
+<h2>The test</h2>
+<p>150 callers start at the same moment. The API accepts 15 calls a second, with room for a burst of 15. Every caller retries until it succeeds. I ran each rule 200 times. Backoff starts at half a second, doubles, and stops growing at 20 seconds. That cap matters: change it and the finish time of plain backoff changes a lot.</p>
+<div class="scroll"><table>
+<tr><th>Rule</th><th>Typical finish</th><th>Worst finish</th><th>Refused calls</th></tr>
+<tr><td>Wait 1 second, try again</td><td>9.1 s</td><td>9.2 s</td><td>675</td></tr>
+<tr><td>Exponential backoff</td><td>111.7 s</td><td>111.7 s</td><td>738</td></tr>
+<tr><td>Exponential backoff with full jitter</td><td>19.5 s</td><td>26.2 s</td><td>542</td></tr>
+<tr><td><strong>Pace the calls, 15 a second</strong></td><td><strong>9.9 s</strong></td><td><strong>9.9 s</strong></td><td><strong>0</strong></td></tr>
+</table></div>
+<p>Typical finish and refused calls are medians.</p>
+
+<h2>Other numbers, other winners</h2>
+<p>I changed the number of callers or the limit and ran it again. Each cell is the typical finish time.</p>
+<div class="scroll"><table>
+<tr><th>Callers and limit</th><th>Wait 1 s</th><th>Backoff</th><th>Full jitter</th><th>Paced</th></tr>
+<tr><td>150, 15 a second (as above)</td><td>9.1 s</td><td>111.7 s</td><td>19.5 s</td><td>9.9 s</td></tr>
+<tr><td>50 callers</td><td>3.1 s</td><td>3.6 s</td><td>4.5 s</td><td>3.3 s</td></tr>
+<tr><td>500 callers</td><td>33.4 s</td><td>551.9 s</td><td>43.0 s</td><td>33.3 s</td></tr>
+<tr><td>5 calls a second, burst 5</td><td>29.4 s</td><td>511.9 s</td><td>40.1 s</td><td>29.8 s</td></tr>
+<tr><td>50 calls a second, burst 50</td><td>2.1 s</td><td>3.6 s</td><td>4.7 s</td><td>3.0 s</td></tr>
+<tr><td>15 a second, burst only 5</td><td>29.4 s</td><td>491.9 s</td><td>19.9 s</td><td>9.9 s</td></tr>
+</table></div>
+<p>Rows that do not give a number of callers use 150.</p>
+
+<h2>What I take from it</h2>
+<ul>
+<li><strong>Backoff without randomness fails in a long queue.</strong> The callers stay in step, each round lets only a few through, and the waits grow to the cap.</li>
+<li><strong>Jitter is not always faster.</strong> With 50 callers, or with a limit of 50 a second, the queue clears in a few rounds, and plain backoff finished before full jitter.</li>
+<li><strong>The fixed wait is fragile.</strong> It did well when the limit took about one second to refill its whole burst. With a burst of 5 the limit is full again after a third of a second and the rest of each wait is wasted, so it took 29.4 seconds against 9.9 for pacing. It also wastes calls: 675 in the first test.</li>
+<li><strong>Pacing suits you when you control every caller and know the limit.</strong> It had no refused calls, which the model guarantees because it paces at exactly the limit with no network delay. In these six cases it was never more than 0.9 seconds behind the fastest rule. Keep jitter as the safety net, because something else may be using the same quota.</li>
+</ul>
+
+<h2>The retry rule in code</h2>
+<pre><code>def call_with_backoff(call, throttled, tries=10, base=0.5, cap=20):
+    for n in range(tries):
+        try:
+            return call()
+        except throttled:
+            if n == tries - 1: raise
+            time.sleep(random.uniform(0, min(cap, base * 2 ** n)))</code></pre>
+<p>Choose the number of tries for your queue. In the first test, a limit of 8 tries left a service without its change in 2 of 200 runs. With 10 it happened in none. In standard retry mode the AWS SDKs allow only 3 attempts by default, which is too few for a queue like this.</p>
+<p>Before writing your own, check your SDK. The AWS SDKs already <a href="https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html">retry throttled calls with jitter</a>, and stacking two retry loops multiplies the calls.</p>
+
+<h2>Limits of this test</h2>
+<p>It is a model, not a measurement of AWS. Real APIs have delays, shared quotas and errors that should not be retried. A longer cap also changes the numbers. The <a href="https://github.com/mahadikabhijeet/portfolio/tree/main/labs/03-backoff-150-calls">code and results</a> are public, so change the values and run it for your own case.</p>
+
+<h2>Common questions</h2>
+<h3>What is full jitter?</h3>
+<p>A random wait between zero and the current backoff limit. If the limit is 4 seconds, one caller may wait 0.3 seconds and another 3.7.</p>
+<h3>Is exponential backoff with jitter always the fastest?</h3>
+<p>No. In this model it helped a great deal when many callers queued for a low limit. In the two short queues it was the slowest of the four rules.</p>
+<h3>Should a release pipeline stop when one service fails?</h3>
+<p>Decide that before the release. Retry only throttling and short network errors. For a wrong setting, stop that service, keep its old configuration, and report it by name.</p>
+<div class="next">Next: <a href="/work/zero-downtime-database-upgrade/">upgrading a database while users keep working</a>.</div>
+</article>
+<footer><span>© 2026 Abhijeet Mahadik</span><span><a href="/">Home</a> · <a href="https://github.com/mahadikabhijeet" rel="me noopener">GitHub</a> · <a href="https://www.linkedin.com/in/abhijeetmahadik" rel="me noopener">LinkedIn</a> · <a href="mailto:hi@abhijeetmahadik.com">Email</a></span></footer>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}};
+</script>
+</body>
+</html>

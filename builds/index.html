@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyber-physical builds: firmware, electronics and 3D printing</title>
+<meta name="description" content="Hardware by cloud engineer Abhijeet Mahadik: an ESP32 desk ticker, an Arduino LED light blade, a battery pack, an aeroponic tower and a kukri stand, with photos and CAD.">
+<meta name="author" content="Abhijeet Mahadik">
+<link rel="canonical" href="https://abhijeetmahadik.com/builds/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Abhijeet Mahadik">
+<meta property="og:title" content="Cyber-physical builds: firmware, electronics and 3D printing">
+<meta property="og:description" content="Hardware by cloud engineer Abhijeet Mahadik: an ESP32 desk ticker, an Arduino LED light blade, a battery pack, an aeroponic tower and a kukri stand, with photos and CAD.">
+<meta property="og:url" content="https://abhijeetmahadik.com/builds/">
+<meta property="og:image" content="https://abhijeetmahadik.com/assets/img/builds/desk-ticker.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/page.css">
+<script>try{const s=localStorage.getItem('theme');if(s)document.documentElement.dataset.theme=s}catch(e){}</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "CollectionPage",
+   "@id": "https://abhijeetmahadik.com/builds/#main",
+   "url": "https://abhijeetmahadik.com/builds/",
+   "description": "Hardware by cloud engineer Abhijeet Mahadik: an ESP32 desk ticker, an Arduino LED light blade, a battery pack, an aeroponic tower and a kukri stand, with photos and CAD.",
+   "inLanguage": "en",
+   "headline": "Software you can hold",
+   "author": {
+    "@id": "https://abhijeetmahadik.com/#person",
+    "@type": "Person",
+    "name": "Abhijeet Mahadik",
+    "url": "https://abhijeetmahadik.com/"
+   },
+   "datePublished": "2026-12-31",
+   "dateModified": "2026-12-31",
+   "image": "https://abhijeetmahadik.com/assets/img/builds/desk-ticker.jpg"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://abhijeetmahadik.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Software you can hold",
+     "item": "https://abhijeetmahadik.com/builds/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="/" aria-label="Abhijeet Mahadik, home"><span class="mark mono">am<span class="cursor"></span></span><span class="mono">abhijeet mahadik</span></a>
+  <div class="links"><a href="/#journey">Experience</a><a href="/#work">Work</a><a href="/builds/">Builds</a><a href="/about/">About</a><a href="/#contact">Contact</a></div>
+  <button class="btn" id="theme" aria-label="Toggle light and dark theme">◐</button>
+</div></nav>
+<main class="wrap">
+<article>
+<header><p class="kicker mono">Cyber-physical work</p>
+<h1 class="mono">Software you can hold</h1>
+<p class="by">By <a href="/about/">Abhijeet Mahadik</a> · updated <time datetime="2026-12-31">31 December 2026</time></p></header>
+<div class="short"><p>By day I keep cloud systems alive. At home I design things in CAD, print them, solder them and write their firmware, with AI help that I check. The habits are the same: measure, limit the damage a fault can do, and test the small piece before you build the big one.</p></div>
+
+<h2 id="ticker">A desk ticker with a real knob</h2>
+<figure><img src="/assets/img/builds/desk-ticker.jpg" width="1200" height="900" alt="Green 3D-printed desk display with a red knob, showing the NIFTY 50 index and a small line chart" fetchpriority="high"><figcaption>First working unit, October 2026. Photo, not a render.</figcaption></figure>
+<p><strong>Status: working.</strong> A 2.8-inch colour screen on an ESP32, in a body I designed and printed. Turn the knob to change what it shows. It can follow the stock market, crypto prices or a YouTube channel.</p>
+<ul>
+<li><strong>One core for the network, one for the screen.</strong> A slow web request never freezes the knob, because the two run separately and share data through a lock.</li>
+<li><strong>No screws, no glue.</strong> Early faces used four small snap legs that hit the electronics. One continuous stepped lip replaced them.</li>
+<li><strong>The printer broke halfway.</strong> Its extruder arm cracked, so I designed a thicker one and printed it in 59 minutes.</li>
+</ul>
+<figure><img src="/assets/img/builds/desk-ticker-cad.jpg" width="1200" height="675" alt="Exploded CAD view of an early desk ticker body with the face, screen and dial pulled forward" loading="lazy"><figcaption>CAD view of an early version, with the dial above the screen.</figcaption></figure>
+
+<h2 id="saber">An LED light blade on 1 KB of RAM</h2>
+<figure><img src="/assets/img/builds/saber-parts.jpg" width="1200" height="900" alt="CAD render of two printed LED light blade parts: a clip-in battery holder and a domed blade tip" loading="lazy"><figcaption>Two of the printed parts, rendered from the files I print: the battery holder and the blade tip.</figcaption></figure>
+<p><strong>Status: being assembled.</strong> An original design with 120 LEDs on each side of the blade, run by an Arduino Nano whose chip has 1 KB of RAM. To save memory I skip the usual sound and sensor libraries and send those signals with my own small routines.</p>
+<ul>
+<li><strong>The software limits the current.</strong> At full white these LEDs could draw several amps. The firmware caps both strips together at 0.8 A.</li>
+<li><strong>It warns you in time.</strong> When the cell runs low, the blade blinks red three times and goes dark. Then you switch it off and charge it.</li>
+<li><strong>Tested before it was wired.</strong> A simulator runs the firmware on the laptop first. Swing and clash sounds are written, and still have to be tried on the real parts.</li>
+</ul>
+
+<h2 id="battery">A battery pack to keep a 3D printer alive</h2>
+<figure><img src="/assets/img/builds/battery-pack.jpg" width="1200" height="825" alt="CAD render of eight yellow lithium iron phosphate cells held between two dark printed end plates" loading="lazy"><figcaption>CAD render of an early version with eight cells.</figcaption></figure>
+<p><strong>Status: design and test prints.</strong> A power cut in hour 11 of a 12-hour print wastes all of it. This pack of lithium iron phosphate cells is meant to carry the printer through. I am printing one-cell test pieces first. The first one failed because the cell would not go in. Better to learn that on one cell than on eight.</p>
+
+<h2 id="tower">A balcony aeroponic tower</h2>
+<p><strong>Status: the first prototype failed, and I learned a lot from it.</strong> An ESP8266 reads air and water temperature and humidity, and runs the pump on a day and night cycle. Readings go to a small FastAPI server with a live dashboard. If the server is away, the board keeps up to 240 readings and sends them later.</p>
+<p>The pump ran and the dashboard filled with numbers. The roots rotted anyway. The water-level sensor never worked properly and the nutrient sensor was never calibrated, so the two numbers that mattered most were missing. Any on-call engineer will recognise that feeling. The <a href="https://github.com/mahadikabhijeet/aeroponics">code and wiring</a> are public.</p>
+
+<h2 id="kukri">A display stand for a kukri, the curved Nepali knife</h2>
+<p><strong>Status: version 18, printing.</strong> A stand in metallic brown for an 18-inch blade, with a lattice pattern and joints that need no screws. A curved blade forgives nothing. One cradle was a single millimetre short, and that was enough to need another version. Photos will follow when it is assembled.</p>
+
+<h2>What hardware teaches a cloud engineer</h2>
+<ol>
+<li><strong>There is no rollback.</strong> A wrong cut stays wrong, so you learn to test the cheap piece first.</li>
+<li><strong>Green dashboards can lie.</strong> Measure the thing you care about, not only the things that are easy to measure.</li>
+<li><strong>Limits belong in the design.</strong> A current cap in firmware and a rate limit in a pipeline are the same idea.</li>
+</ol>
+<div class="next">See the same thinking in the cloud: <a href="/work/release-pipeline-rate-limits/">releasing to 150 services without tripping the rate limit</a>.</div>
+</article>
+<footer><span>© 2026 Abhijeet Mahadik</span><span><a href="/">Home</a> · <a href="https://github.com/mahadikabhijeet" rel="me noopener">GitHub</a> · <a href="https://www.linkedin.com/in/abhijeetmahadik" rel="me noopener">LinkedIn</a> · <a href="mailto:hi@abhijeetmahadik.com">Email</a></span></footer>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}};
+</script>
+</body>
+</html>
