@@ -129,7 +129,7 @@
   .menu small { color:var(--faint); font-size:12px; }
 
   /* hero */
-  .hero { margin:8px 0 0; border-radius:24px; background:linear-gradient(160deg, var(--hero) 0%, var(--hero-2) 100%); color:#fff; padding:clamp(28px,6vw,72px); position:relative; overflow:hidden; min-height:min(78vh,720px); display:flex; flex-direction:column; justify-content:space-between; }
+  .hero { margin:8px 0 0; border-radius:24px; background:linear-gradient(160deg, var(--hero) 0%, var(--hero-2) 100%); color:#fff; padding:clamp(28px,6vw,72px); position:relative; overflow:hidden; min-height:min(calc(78vh / var(--z)),720px); display:flex; flex-direction:column; justify-content:space-between; }
   .hero h1 { margin:0; font-size:15px; font-weight:500; }
   .chip { display:inline-flex; gap:8px; align-items:center; font-size:14px; padding:6px 12px; border-radius:10px; background:rgba(255,255,255,.14); color:#e8eeff; }
   .chip i { width:8px; height:8px; border-radius:50%; background:#7cf0b0; display:inline-block; box-shadow:0 0 0 0 rgba(124,240,176,.7); animation:pulse 2s infinite; }
@@ -218,16 +218,25 @@
   .flow li + li::before { content:"→"; margin-right:6px; color:var(--faint); }
 
   /* pinned mode, switched on by JS on wide screens only */
-  .journey.pin { height:calc(var(--n) * 85vh + 100vh); }
-  .journey.pin .jstage { position:sticky; top:64px; height:calc(100vh - 64px); align-items:center; padding:0; }
+  .journey.pin { height:calc((var(--n) * 85vh + 100vh) / var(--z)); }
+  .journey.pin .jstage { position:sticky; top:64px; height:calc(100vh / var(--z) - 64px); align-items:center; padding:0; }
   .journey.pin .jside .jcur { display:block; }
-  .journey.pin .chapters { height:min(560px, 72vh); }
+  .journey.pin .chapters { height:min(560px, calc(72vh / var(--z))); }
   .journey.pin .chap { position:absolute; inset:auto 0 auto 0; top:50%; margin:0; opacity:0; will-change:transform, opacity; }
 
   /* reveal on scroll */
   .reveal { opacity:0; transform:translateY(28px); transition:opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
   .reveal.in { opacity:1; transform:none; }
 
+  /* short laptop screens: the whole intro fits on the first screen */
+  @media (min-width:900px) and (max-height:800px), (min-width:1800px) and (min-height:860px) and (max-height:1000px) {
+    .hero { padding:32px 56px 24px; min-height:0; } .hero .big { font-size:76px; margin:18px 0 16px; } .meta { margin-top:24px; }
+  }
+  /* big screens: scale the whole page so text stays readable; every vh is divided by --z because zoom multiplies it */
+  :root { --z:1; } body { zoom:var(--z); }
+  @media (min-width:1800px) and (min-height:860px) { :root { --z:1.2; } }
+  @media (min-width:2400px) and (min-height:1150px) { :root { --z:1.5; } }
+  @media (min-width:3600px) and (min-height:1750px) { :root { --z:2.25; } }
   @media (max-width:1000px) { .float { display:none; } }
   @media (max-width:760px) {
     .links { display:none; }
@@ -264,11 +273,11 @@
   <section class="hero" aria-labelledby="name">
     <div class="floaters" aria-hidden="true">
       <span class="float" style="top:12%;right:6%;animation-delay:-1s" data-depth="18">Terraform</span>
-      <span class="float" style="top:27%;right:17%;animation-delay:-3s" data-depth="10">Docker</span>
+      <span class="float" style="top:33%;right:16%;animation-delay:-3s" data-depth="10">Docker</span>
       <span class="float" style="top:42%;right:4%;animation-delay:-2s" data-depth="24">LLMOps</span>
       <span class="float" style="top:56%;right:15%;animation-delay:-5s" data-depth="14">Jenkins</span>
       <span class="float" style="top:70%;right:5%;animation-delay:-4s" data-depth="8">ESP32</span>
-      <span class="float" style="top:20%;right:28%;animation-delay:-6s" data-depth="20">Cloud cost</span>
+      <span class="float" style="top:20%;right:23%;animation-delay:-6s" data-depth="20">Cloud cost</span>
     </div>
     <div>
       <h1 id="name"><span class="chip"><i></i>Abhijeet Mahadik · Pune, India</span></h1>
@@ -426,6 +435,7 @@
       <div class="row"><a href="/work/zero-downtime-database-upgrade/">Upgrading a production database while users keep working</a><span>SRE</span></div>
       <div class="row"><a href="/work/aws-cost-reduction/">Taking about $192K a year off an AWS bill</a><span>CloudOps · FinOps</span></div>
       <div class="row"><a href="/work/ai-agents-for-operations/">AI agents for operations: what I trust them with</a><span>AIOps · FDE</span></div>
+      <div class="row"><a href="/lab/">What my AI agents built while I slept: four games and a time sheet</a><span>Agents · Play</span></div>
       <div class="row"><a href="/learn/zero-to-llmops/">Zero to LLMOps, phase by phase</a><span>Free course</span></div>
       <div class="row"><a href="/writing/notes-from-bengaluru/">A data lake lab, a solo founder and my nervous job title</a><span>Field notes</span></div>
       <div class="row"><a href="/about/">CloudOps, DevOps, SRE, platform or FDE: what I have done in each</a><span>About</span></div>
@@ -545,8 +555,10 @@
   let cur = -1, ticking = false;
   const paint = () => {
     ticking = false;
-    const b = J.getBoundingClientRect(), span = b.height - innerHeight;
-    const p = Math.min(1, Math.max(0, -b.top / span)) * chaps.length;   // 0 .. n
+    // k is 1 in current browsers; older ones report sizes before zoom
+    const k = r.clientWidth / document.body.getBoundingClientRect().width;
+    const b = J.getBoundingClientRect(), span = b.height * k - innerHeight;
+    const p = Math.min(1, Math.max(0, -b.top * k / span)) * chaps.length;   // 0 .. n
     chaps.forEach((c, i) => {
       const d = p - i - .5;                                              // 0 = centred
       const edge = (i === 0 && d < 0) || (i === chaps.length - 1 && d > 0);   // first/last stay put at the ends

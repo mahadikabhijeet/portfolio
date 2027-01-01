@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="data:,">
+<title>The Singing Road</title>
+<style>
+  body{margin:0;background:#1d2a2e;color:#f1e9d8;font:16px/1.45 system-ui,sans-serif}
+  main{max-width:560px;margin:0 auto;padding:10px}
+  h1{font-size:22px;margin:4px 0}
+  a{color:#f2c14e}
+  canvas{width:100%;height:auto;background:#26373c;border-radius:8px;touch-action:none;display:block}
+  .row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+  button{font:inherit;background:#3a4f55;color:#f1e9d8;border:2px solid #3a4f55;border-radius:8px;padding:8px 10px;cursor:pointer}
+  button[aria-pressed="true"]{border-color:#f2c14e}
+  button:disabled{opacity:.35}
+  #msg{min-height:4.4em;margin:6px 0}
+  input[type=range]{flex:1;min-width:140px}
+  small{opacity:.75}
+  #littlebar{display:none;justify-content:space-between;align-items:center}
+  body.little h1,body.little .row,body.little #msg,body.little small{display:none}
+  body.little #littlebar{display:flex}
+  body.little canvas{width:auto;max-width:100%;max-height:calc(85vh / var(--z));margin:0 auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* big screens: scale the whole page so text stays readable; every vh is divided by --z because zoom multiplies it */
+:root { --z:1; } body { zoom:var(--z); }
+@media (min-width:1800px) and (min-height:860px) { :root { --z:1.2; } }
+@media (min-width:2400px) and (min-height:1150px) { :root { --z:1.5; } }
+@media (min-width:3600px) and (min-height:1750px) { :root { --z:2.25; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>The Singing Road</h1>
+  <div class="row" id="littlebar"><button id="grown">Grown-ups</button><a href="/play/">Map</a></div>
+  <div class="row">
+    <button id="t0">Flat Mile</button><button id="t1">Down to the Stream</button><button id="t2">The Hump</button><button id="t3">Two-Tongue Road</button><button id="t4">Your own road</button><button id="kid">Little road</button>
+  </div>
+  <canvas id="c" width="540" height="360" aria-label="A hill road cut with grooves, and the stones of the song"></canvas>
+  <p id="msg" aria-live="polite"></p>
+  <div class="row">
+    <button id="ride">▶ Ride</button>
+    <button id="hear">Hear the keeper's tune</button>
+    <button id="one">Tap this stone</button>
+    <button id="lower">Wider (lower)</button>
+    <button id="higher">Closer (higher)</button>
+    <button id="hill">Hill: flat</button>
+    <button id="comb">Comb: cut for this hill</button>
+    <button id="clear">Smooth it all</button>
+  </div>
+  <div class="row" id="speedrow"><span>Push-off speed</span><input id="speed" type="range" min="4.5" max="9.5" step="0.1" value="6.8" aria-label="Push-off speed"><span id="speedv"></span></div>
+  <small>Keys: ← → pick a stone, ↑ ↓ cut closer or wider, Enter rides. On your own road, ↑ ↓ move the note and Delete smooths the stone. Sound needs volume on. The sum (note = speed ÷ gap) is real; a real soft tyre would blur combs this fine. <a href="/play/">Back to the map</a></small>
+</main>
+
+<script id="core">
+'use strict';
+// Pure road physics and sound. No page code in here; code/ruts_js_test.js runs it in Node.
+var Core = (function () {
+  var G = 9.81, DRAG = 0.0018, BEAT = 0.42, GAP = 0.08, V0 = 6.8, DX = 0.02, LEN = 160, WHEELBASE = 1.3;
+  var SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
+  var WIDE = [196.0, 220.0].concat(SCALE, [783.99, 880.0]);
+  // road pieces: [metres, slope]; slope > 0 is downhill
+  var ROADS = {
+    flat: [[LEN, 0]],
+    down: [[5, 0], [30, 0.09], [LEN, 0]],
+    hump: [[7, 0], [10, 0.12], [10, -0.09], [12, 0.11], [LEN, 0]],
+    tongue: [[6, 0], [9, 0.13], [9, -0.10], [10, 0.14], [9, -0.11], [10, 0.10], [LEN, 0]]
+  };
+  var LEVELS = [
+    { road: 'flat', notes: [2, 3, 4, 3, 2, 1], start: [0, -3, 2, 0, -2, 4] },
+    { road: 'down', notes: [0, 2, 3, 3, 4, 3, 2, 2] },
+    { road: 'hump', notes: [3, 4, 5, 4, 3, 2, 3, 1, 0, 0] },
+    { road: 'tongue', notes: [2, 3, 4, 3, 2, 1, 0, 2, 3, 5, 4, 3, 2, 3, 4, 3, 2, 1] }
+  ];
+  function slopeAt(pieces, x) {
+    for (var i = 0, a = 0; i < pieces.length; i++) { a += pieces[i][0]; if (x < a) return pieces[i][1]; }
+    return 0;
+  }
+  var cache = {};
+  // Throttle left alone: on the flat she holds v0; slopes add or take speed, drag pulls back to v0.
+  function ride(name, v0) {
+    var key = name + ':' + v0;
+    if (cache[key]) return cache[key];
+    var n = Math.round(LEN / DX) + 1, v = new Float64Array(n), t = new Float64Array(n), h = new Float64Array(n);
+    var v2 = v0 * v0, floored = false;
+    v[0] = v0;
+    for (var i = 1; i < n; i++) {
+      var s = slopeAt(ROADS[name], (i - 0.5) * DX);
+      v2 += (2 * G * s - 2 * DRAG * (v2 - v0 * v0)) * DX;
+      if (v2 < 9) { v2 = 9; floored = true; }
+      v[i] = Math.sqrt(v2);
+      t[i] = t[i - 1] + 2 * DX / (v[i] + v[i - 1]);
+      h[i] = h[i - 1] - s * DX;
+    }
+    function at(a, x) {
+      var f = Math.max(0, Math.min(n - 1.000001, x / DX)), k = Math.floor(f);
+      return a[k] + (a[k + 1] - a[k]) * (f - k);
+    }
+    var r = {
+      floored: floored,
+      v: function (x) { return at(v, x); },
+      t: function (x) { return at(t, x); },
+      h: function (x) { return at(h, x); },
+      x: function (time) {
+        var lo = 0, hi = n - 1;
+        while (hi - lo > 1) { var m = (lo + hi) >> 1; if (t[m] <= time) lo = m; else hi = m; }
+        return (lo + Math.max(0, Math.min(1, (time - t[lo]) / (t[hi] - t[lo])))) * DX;
+      }
+    };
+    cache[key] = r;
+    return r;
+  }
+  // Cut a road. notes[i] = index in SCALE or null (smooth). semis[i] = how far the comb is off, in semitones.
+  // cutRoad is the hill the mason measured; grooves then stay where they are whatever rides over them.
+  function cut(cutRoad, notes, semis) {
+    var r = ride(cutRoad, V0);
+    return notes.map(function (note, i) {
+      var x0 = r.x(i * BEAT), x1 = r.x((i + 1) * BEAT - GAP), xm = (x0 + x1) / 2;
+      var st = { x0: x0, x1: x1, xm: xm, note: note, d: 0, grooves: [] };
+      if (note === null || note === undefined) return st;
+      st.d = r.v(xm) / SCALE[note] * Math.pow(2, -((semis && semis[i]) || 0) / 12);
+      for (var x = x0; x < x1; x += st.d * r.v(x) / r.v(xm)) st.grooves.push(x); // comb tapers with the slope
+      return st;
+    });
+  }
+  // What each stone sings when ridden on rideRoad at v0 (Hz at its middle), or null if smooth.
+  function pitches(stones, rideRoad, v0) {
+    var r = ride(rideRoad, v0);
+    return stones.map(function (s) { return s.d ? r.v(s.xm) / s.d : null; });
+  }
+  function cents(f, g) { return 1200 * Math.log2(f / g); }
+  function offScale(f) { return Math.min.apply(null, WIDE.map(function (g) { return Math.abs(cents(f, g)); })); }
+  function ringTrue(stones, rideRoad, v0) {
+    return pitches(stones, rideRoad, v0).filter(function (f) { return f && offScale(f) < 20; }).length;
+  }
+  // Starting comb on a puzzle: copied from the flat road, rounded to the chisel's semitone steps.
+  function startSemis(level) {
+    var L = LEVELS[level];
+    if (L.start) return L.start.slice();
+    var r = ride(L.road, V0);
+    return cut(L.road, L.notes).map(function (s) { return Math.round(12 * Math.log2(r.v(s.xm) / V0)) || 0; });
+  }
+  // Every click the two wheels make, as {t, a}. from/to pick a range of stones.
+  function clicks(stones, rideRoad, v0, from, to) {
+    var r = ride(rideRoad, v0), out = [];
+    var a = from || 0, b = to === undefined ? stones.length : to;
+    var t0 = a ? r.t(stones[a].x0) : 0;
+    for (var i = a; i < b; i++) stones[i].grooves.forEach(function (x) {
+      out.push({ t: r.t(x) - t0, a: 1 });
+      out.push({ t: r.t(x + WHEELBASE) - t0, a: 0.18 }); // back wheel, quieter
+    });
+    return out;
+  }
+  function render(list, fs) {
+    var sig = 0.00028, end = 0.2;
+    list.forEach(function (c) { end = Math.max(end, c.t + 0.1); });
+    var y = new Float32Array(Math.ceil(end * fs));
+    list.forEach(function (c) {
+      var lo = Math.max(0, Math.floor((c.t - 5 * sig) * fs)), hi = Math.min(y.length - 1, Math.ceil((c.t + 5 * sig) * fs));
+      for (var n = lo; n <= hi; n++) {
+        var u = (n / fs - c.t) / sig;
+        y[n] += 0.5 * c.a * u * Math.exp(0.5 - 0.5 * u * u);
+      }
+    });
+    return y;
+  }
+  return { BEAT: BEAT, V0: V0, SCALE: SCALE, ROADS: ROADS, LEVELS: LEVELS, WHEELBASE: WHEELBASE,
+    ride: ride, cut: cut, pitches: pitches, cents: cents, offScale: offScale, ringTrue: ringTrue,
+    startSemis: startSemis, clicks: clicks, render: render };
+})();
+</script>
+
+<script>
+'use strict';
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var cv = $('c'), g = cv.getContext('2d');
+  var NAMES = ['C', 'D', 'E', 'G', 'A', 'C′', 'D′', 'E′'];
+  var HILLS = ['flat', 'down', 'hump'], HILLNAME = { flat: 'flat', down: 'downhill', hump: 'hump' };
+  var INTRO = [
+    'Old ruts, too wide for any cart. They are combs: each groove is one click under the wheel, and many quick clicks make a note. Closer grooves, higher note. Pick a stone, fix its comb, ride.',
+    'The keeper copied a flat-road comb onto a hill. Miri gets faster as she drops, so the same comb sings higher. Put it right.',
+    'Down, up, down. She slows on the climb. The note is her speed divided by the groove gap.',
+    'These combs are the old mason’s, and no chisel may touch them. Only you can choose how hard Miri pushes off. At one speed every stone rings true.',
+    'Tap the squares to carve a tune. Then try the same road on another hill, or copy your flat comb onto a slope and hear it bend.'
+  ];
+  var S = { lvl: 0, sel: 0, semis: [], heard: null, free: [2, null, 3, null, 4, 4, 3, null, 2, 3, 2, 1, 0, null, null, null],
+    hill: 'flat', fromFlat: false, done: [false, false, false, false],
+    little: false, kid: [2, 3, 4, 3, 2, 1], next: 0, arrived: false };
+  Core.LEVELS.forEach(function (L, i) { S.semis[i] = i < 3 ? Core.startSemis(i) : null; });
+  try {
+    var sv = JSON.parse(localStorage.getItem('singingroad') || 'null');
+    if (sv) {
+      if (Array.isArray(sv.free) && sv.free.length === 16) S.free = sv.free.map(function (n) { return n >= 0 && n < 8 && n !== null ? n | 0 : null; });
+      if (Array.isArray(sv.kid) && sv.kid.length === 6 && sv.kid.every(function (n) { return n === 0 || n === 1 || n === 2 || n === 3 || n === 4; })) S.kid = sv.kid.slice();
+      if (Array.isArray(sv.done)) S.done = [0, 1, 2, 3].map(function (i) { return !!sv.done[i]; });
+    }
+  } catch (e) { /* a fresh road */ }
+  function save() { try { localStorage.setItem('singingroad', JSON.stringify({ free: S.free, done: S.done, kid: S.kid })); } catch (e) { } }
+
+  var anim = null, actx = null, source = null;
+  function v0() { return S.lvl >= 3 ? +$('speed').value : Core.V0; }
+  function rideRoad() { return S.lvl === 4 ? S.hill : Core.LEVELS[S.lvl].road; }
+  function stones() {
+    if (S.lvl === 4) return Core.cut(S.fromFlat ? 'flat' : S.hill, S.free);
+    var L = Core.LEVELS[S.lvl];
+    return Core.cut(L.road, L.notes, S.semis[S.lvl]);
+  }
+  function stop() {
+    if (source) { try { source.stop(); } catch (e) { } source = null; }
+    anim = null;
+  }
+  function sound(list, delay) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    if (!actx) actx = new AC();
+    if (actx.state === 'suspended') actx.resume();
+    var y = Core.render(list, actx.sampleRate), b = actx.createBuffer(1, y.length, actx.sampleRate);
+    b.getChannelData(0).set(y);
+    source = actx.createBufferSource();
+    source.buffer = b;
+    source.connect(actx.destination);
+    source.start(delay ? actx.currentTime + delay : 0);
+    return true;
+  }
+  function say(t) { $('msg').textContent = t; }
+
+  function play(kind) {
+    stop();
+    var st = stones(), road = rideRoad(), v = v0(), from = 0, to = st.length, heard = st;
+    // the keeper's tune is only for the ears: the screen keeps showing the player's combs, not the answer
+    if (kind === 'hear') { if (S.lvl > 2) return; heard = Core.cut(road, Core.LEVELS[S.lvl].notes); }
+    if (kind === 'one') { from = S.sel; to = S.sel + 1; }
+    var ok = sound(Core.clicks(heard, road, v, from, to));
+    var r = Core.ride(road, v), t0 = r.t(st[from].x0);
+    anim = { kind: kind, road: road, v: v, from: from, t0: t0, t1: r.t(st[to - 1].x1) + 0.25, start: null, stones: st };
+    if (!ok) say('No sound in this browser, but the needle still works.');
+    draw(t0);
+  }
+  function finish() {
+    var a = anim; anim = null;
+    if (a.kind === 'little') { S.arrived = true; draw(a.t1); return; }
+    if (a.kind !== 'ride') return;
+    if (S.lvl < 3) {
+      S.heard = S.semis[S.lvl].slice();
+      var wrong = S.heard.filter(function (k) { return k !== 0; }).length;
+      if (!wrong) { S.done[S.lvl] = true; save(); say('Every stone rings true. ' + ['The flat was the easy one.', 'Wider and wider as she drops: that is the mason’s secret.', 'You can cut for any hill now. Two-Tongue is waiting.'][S.lvl]); }
+      else say(wrong + (wrong > 1 ? ' stones are' : ' stone is') + ' off. ▼ sings too high (cut wider). ▲ sings too low (cut closer).');
+    } else if (S.lvl === 3) {
+      var n = Core.ringTrue(a.stones, a.road, a.v), all = a.stones.length;
+      if (n === all) {
+        S.done[3] = true; save();
+        say('All ' + all + ' ring true. It begins and ends with the Flat Mile song, over hill after hill, and it stops in the middle of a line. The last groove is not the end: the ruts run on under the sand, downhill.');
+      } else say(n + ' of ' + all + ' stones ring true at ' + a.v.toFixed(1) + ' m/s. Listen to the hills, then push off harder or softer.');
+    } else say(S.fromFlat && S.hill !== 'flat' ? 'A flat comb on a hill: hear it slide. That is why the old mason measured every slope.' : 'That is your road. Carve more, or change the hill.');
+    draw();
+  }
+
+  function frame(now) {
+    if (anim) {
+      if (anim.start === null) anim.start = now;
+      var t = anim.t0 + (now - anim.start) / 1000;
+      if (t >= anim.t1) finish(); else draw(t);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  var COLW = function (n) { return 520 / n; };
+  function draw(time) {
+    if (S.little) { drawLittle(time); return; }
+    var st = anim ? anim.stones : stones(), road = anim ? anim.road : rideRoad(), v = anim ? anim.v : v0();
+    var r = Core.ride(road, v), end = st[st.length - 1].x1 + 3;
+    var bx = time === undefined ? 0 : Math.min(r.x(time), end);
+    g.fillStyle = '#26373c'; g.fillRect(0, 0, 540, 360);
+    // hill
+    var lo = 0, hi = 0, i, x;
+    for (x = 0; x <= end; x += 1) { lo = Math.min(lo, r.h(x)); hi = Math.max(hi, r.h(x)); }
+    var span = Math.max(4, hi - lo);
+    var X = function (m) { return 24 + m / end * 502; }, Y = function (m) { return 50 + (hi - r.h(m)) / span * 85; };
+    g.fillStyle = '#6b5236'; g.beginPath(); g.moveTo(X(0), 160);
+    for (x = 0; x <= end; x += 0.5) g.lineTo(X(x), Y(x));
+    g.lineTo(X(end), 160); g.closePath(); g.fill();
+    var cur = -1;
+    st.forEach(function (s, i) {
+      if (time !== undefined && bx >= s.x0 && bx < s.x1) cur = i;
+      g.strokeStyle = !s.d ? '#a8987c' : (i === cur ? '#f2c14e' : (i % 2 ? '#e9dcc0' : '#c9bfa8'));
+      g.lineWidth = i === cur ? 7 : 4;
+      g.beginPath(); g.moveTo(X(s.x0), Y(s.x0));
+      for (var m = s.x0; m < s.x1; m += 0.4) g.lineTo(X(m), Y(m));
+      g.lineTo(X(s.x1), Y(s.x1)); g.stroke();
+    });
+    bike(X(bx), Y(bx), Math.atan2(Y(bx + 0.5) - Y(bx), X(bx + 0.5) - X(bx)));
+    g.fillStyle = '#f1e9d8'; g.font = '13px system-ui,sans-serif'; g.textAlign = 'left';
+    g.fillText('speed ' + r.v(bx).toFixed(1) + ' m/s', 12, 18);
+    g.textAlign = 'right';
+    if (S.lvl < 4 && S.done[S.lvl]) g.fillText('✓ sung', 528, 18);
+    if (S.lvl === 4) grid(cur); else strip(st, cur);
+  }
+  // Small-child mode: six big stones, five notes that all sound well together. Touch anywhere below the road.
+  var TOP = 170, ROWH = 106, STONE = 90, HUES = ['#d9694c', '#e59a45', '#f2c14e', '#8fbf6a', '#5fb4d6'];
+  function littleStones() { return Core.cut('flat', S.kid); }
+  function drawLittle(time) {
+    var st = anim ? anim.stones : littleStones(), r = Core.ride('flat', Core.V0), end = st[5].x1 + 1.5;
+    var bx = time === undefined ? (S.arrived ? end : 0) : Math.min(r.x(time), end);
+    var X = function (m) { return 30 + m / end * 470; }, i, k, cur = -1;
+    g.fillStyle = '#26373c'; g.fillRect(0, 0, 540, 700);
+    g.fillStyle = '#6b5236'; g.fillRect(0, 120, 540, 30);
+    st.forEach(function (s, i) {
+      if (time >= 0 && bx >= s.x0 && bx < s.x1) cur = i;
+      g.fillStyle = HUES[S.kid[i]]; g.fillRect(X(s.x0), 118, X(s.x1) - X(s.x0), i === cur ? 20 : 10);
+    });
+    // the duckling waits at the far end and jumps when Miri gets there
+    duck(512, S.arrived && !anim ? 32 : 106);
+    bike(X(bx), 118, 0, 2.2);
+    for (i = 0; i < 6; i++) {
+      for (k = 0; k < 5; k++) {
+        g.fillStyle = k % 2 ? '#35494f' : '#304247';
+        g.fillRect(i * STONE + 2, TOP + (4 - k) * ROWH + 2, STONE - 4, ROWH - 4);
+      }
+      var x = i * STONE + 8, y = TOP + (4 - S.kid[i]) * ROWH + 8;
+      g.fillStyle = HUES[S.kid[i]]; g.fillRect(x, y, STONE - 16, ROWH - 16);
+      // closer grooves, higher note
+      var gap = 24 - 4 * S.kid[i];
+      g.strokeStyle = '#1d2a2e'; g.lineWidth = 3;
+      for (var u = x + 7; u < x + STONE - 20; u += gap) { g.beginPath(); g.moveTo(u, y + 12); g.lineTo(u, y + ROWH - 28); g.stroke(); }
+      if (i === cur) { g.strokeStyle = '#f1e9d8'; g.lineWidth = 6; g.strokeRect(x, y, STONE - 16, ROWH - 16); }
+    }
+  }
+  function duck(x, y) {
+    var dot = function (u, w, rad, col) { g.fillStyle = col; g.beginPath(); g.arc(u, w, rad, 0, 7); g.fill(); };
+    dot(x, y, 12, '#f2c14e'); dot(x - 8, y - 13, 8, '#f2c14e'); dot(x - 11, y - 15, 2, '#1d2a2e'); dot(x - 17, y - 11, 4, '#d9694c');
+  }
+  function paint(i, note) {
+    if (i < 0 || i > 5 || note < 0 || note > 4) return false;
+    stop(); S.arrived = false; S.kid[i] = note; save();
+    sound(Core.clicks(littleStones(), 'flat', Core.V0, i, i + 1));
+    draw();
+    return true;
+  }
+  function rideLittle() {
+    // wait half a second, so the stone just touched is heard before the whole road starts
+    if (anim) stop();
+    source = null; // let that one note ring out
+    anim = null; S.arrived = false;
+    var st = littleStones(), r = Core.ride('flat', Core.V0), wait = 0.5;
+    sound(Core.clicks(st, 'flat', Core.V0), wait);
+    anim = { kind: 'little', road: 'flat', v: Core.V0, from: 0, t0: -wait, t1: r.t(st[5].x1) + 0.4, start: null, stones: st };
+    draw(-wait);
+  }
+  var down = {}, last = null;
+  function at(e) {
+    var box = cv.getBoundingClientRect();
+    return { x: (e.clientX - box.left) * 540 / box.width, y: (e.clientY - box.top) * cv.height / box.height };
+  }
+  // one touch: paint the stone under it; dragging paints only when it reaches a new square
+  function touch(e) {
+    var q = at(e);
+    if (q.y < TOP) return;
+    var i = Math.floor(q.x / STONE), note = 4 - Math.floor((q.y - TOP) / ROWH), key = i + ':' + note;
+    if (down[e.pointerId] === key) return;
+    down[e.pointerId] = key;
+    paint(i, note);
+  }
+  function lift(e) {
+    // phones only allow sound to start when a finger lifts
+    if (actx && actx.state === 'suspended') actx.resume();
+    if (!S.little || !(e.pointerId in down)) return;
+    delete down[e.pointerId];
+    if (!Object.keys(down).length) rideLittle();
+  }
+  function setLittle(on) {
+    stop(); S.little = on; S.arrived = false; down = {};
+    document.body.classList.toggle('little', on);
+    cv.height = on ? 700 : 360;
+    if (on) draw(); else level(S.lvl);
+  }
+  function bike(x, y, a, z) {
+    z = z || 1;
+    var c = Math.cos(a) * z, s = Math.sin(a) * z;
+    var P = function (u, w) { return [x + u * c - w * s, y + u * s + w * c]; };
+    var line = function (pts, col, wd) {
+      g.strokeStyle = col; g.lineWidth = wd * z; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+      pts.slice(1).forEach(function (p) { g.lineTo(p[0], p[1]); }); g.stroke();
+    };
+    [-9, 9].forEach(function (u) { var p = P(u, -6); g.strokeStyle = '#f1e9d8'; g.lineWidth = 2.5 * z; g.beginPath(); g.arc(p[0], p[1], 5 * z, 0, 7); g.stroke(); });
+    line([P(-9, -6), P(-4, -13), P(6, -13), P(9, -6)], '#b8402c', 4);
+    line([P(-2, -14), P(1, -23), P(7, -17)], '#5fb4d6', 3);
+    var h = P(2, -27); g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(h[0], h[1], 3.5 * z, 0, 7); g.fill();
+  }
+  function strip(st, cur) {
+    var w = COLW(st.length), shown = S.heard;
+    g.textAlign = 'center';
+    st.forEach(function (s, i) {
+      var x = 10 + i * w;
+      g.fillStyle = i === cur ? '#8a7a5c' : '#57676b'; g.fillRect(x + 1, 185, w - 2, 110);
+      // grooves, drawn far bigger than life so that the difference shows
+      var gap = Math.max(2.5, s.d * 260);
+      g.strokeStyle = '#1d2a2e'; g.lineWidth = 1.3;
+      for (var u = x + 3; u < x + w - 2; u += gap) { g.beginPath(); g.moveTo(u, 189); g.lineTo(u, 291); g.stroke(); }
+      if (i === S.sel && S.lvl < 3) { g.strokeStyle = '#f2c14e'; g.lineWidth = 3; g.strokeRect(x + 1, 184, w - 2, 112); }
+      g.fillStyle = '#f1e9d8'; g.font = '14px system-ui,sans-serif';
+      if (S.lvl < 3) {
+        g.fillText(NAMES[Core.LEVELS[S.lvl].notes[i]], x + w / 2, 178);
+        if (shown && shown[i] === S.semis[S.lvl][i]) g.fillText(shown[i] === 0 ? '✓' : (shown[i] > 0 ? '▼' : '▲'), x + w / 2, 314);
+      }
+    });
+    g.fillStyle = '#f1e9d8'; g.font = '13px system-ui,sans-serif';
+    if (S.lvl < 3) g.fillText('Stone ' + (S.sel + 1) + ': grooves ' + (st[S.sel].d * 1000).toFixed(1) + ' mm apart', 270, 342);
+    else g.fillText('Grooves ' + (Math.min.apply(null, st.map(function (s) { return s.d; })) * 1000).toFixed(0) + ' to ' + (Math.max.apply(null, st.map(function (s) { return s.d; })) * 1000).toFixed(0) + ' mm apart, cut long ago', 270, 342);
+  }
+  function grid(cur) {
+    g.textAlign = 'center'; g.font = '12px system-ui,sans-serif';
+    for (var i = 0; i < 16; i++) for (var n = 0; n < 8; n++) {
+      var x = 22 + i * 32, y = 170 + (7 - n) * 23;
+      g.fillStyle = S.free[i] === n ? '#f2c14e' : (i === cur ? '#6d7d80' : (i === S.sel ? '#4d6167' : (i % 4 < 2 ? '#35494f' : '#304247')));
+      g.fillRect(x + 1, y + 1, 30, 21);
+    }
+    g.fillStyle = '#f1e9d8';
+    for (var k = 0; k < 8; k++) g.fillText(NAMES[k], 11, 170 + (7 - k) * 23 + 16);
+  }
+
+  function update() {
+    var puzzle = S.lvl < 3, free = S.lvl === 4;
+    [0, 1, 2, 3, 4].forEach(function (i) { $('t' + i).setAttribute('aria-pressed', String(i === S.lvl)); });
+    $('hear').style.display = puzzle ? '' : 'none';
+    $('one').style.display = S.lvl === 3 ? 'none' : '';
+    $('lower').style.display = $('higher').style.display = S.lvl === 3 ? 'none' : '';
+    $('hill').style.display = $('comb').style.display = $('clear').style.display = free ? '' : 'none';
+    $('speedrow').style.display = S.lvl >= 3 ? '' : 'none';
+    $('speedv').textContent = v0().toFixed(1) + ' m/s';
+    $('hill').textContent = 'Hill: ' + HILLNAME[S.hill];
+    $('comb').textContent = S.fromFlat ? 'Comb: copied from the flat' : 'Comb: cut for this hill';
+  }
+  function level(n) {
+    stop(); S.lvl = n; S.sel = 0; S.heard = null;
+    $('speed').value = n === 3 ? '5.5' : String(Core.V0);
+    update(); say(INTRO[n]); draw();
+  }
+  function select(i) {
+    if (S.lvl === 3) return;
+    var n = S.lvl === 4 ? 16 : Core.LEVELS[S.lvl].notes.length;
+    S.sel = (i + n) % n; stop(); draw();
+  }
+  function tune(dir) {
+    if (S.lvl === 3) return;
+    stop();
+    if (S.lvl === 4) {
+      var cur = S.free[S.sel];
+      S.free[S.sel] = cur === null ? 3 : Math.max(0, Math.min(7, cur + dir));
+      save();
+    } else S.semis[S.lvl][S.sel] = Math.max(-12, Math.min(12, S.semis[S.lvl][S.sel] + dir));
+    play('one');
+  }
+
+  [0, 1, 2, 3, 4].forEach(function (i) { $('t' + i).onclick = function () { level(i); }; });
+  $('ride').onclick = function () { play('ride'); };
+  $('hear').onclick = function () { play('hear'); };
+  $('one').onclick = function () { play('one'); };
+  $('higher').onclick = function () { tune(1); };
+  $('lower').onclick = function () { tune(-1); };
+  $('hill').onclick = function () { stop(); S.hill = HILLS[(HILLS.indexOf(S.hill) + 1) % 3]; update(); draw(); };
+  $('comb').onclick = function () { stop(); S.fromFlat = !S.fromFlat; update(); draw(); };
+  $('clear').onclick = function () { stop(); S.free = S.free.map(function () { return null; }); save(); draw(); };
+  $('speed').addEventListener('input', function () { stop(); update(); draw(); });
+  cv.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    if (S.little) {
+      if (cv.setPointerCapture) { try { cv.setPointerCapture(e.pointerId); } catch (err) { } }
+      if (e.isPrimary) down = {}; // forget a finger whose lift the browser never reported
+      down[e.pointerId] = '';
+      touch(e);
+      return;
+    }
+    var box = cv.getBoundingClientRect();
+    var x = (e.clientX - box.left) * 540 / box.width, y = (e.clientY - box.top) * 360 / box.height;
+    if (S.lvl === 4) {
+      var i = Math.floor((x - 22) / 32), n = 7 - Math.floor((y - 170) / 23);
+      if (i < 0 || i > 15 || n < 0 || n > 7) return;
+      stop(); S.sel = i; S.free[i] = S.free[i] === n ? null : n; save();
+      if (S.free[i] === null) draw(); else play('one');
+    } else if (S.lvl < 3 && y > 165) {
+      var len = Core.LEVELS[S.lvl].notes.length, k = Math.floor((x - 10) / COLW(len));
+      if (k >= 0 && k < len) { select(k); play('one'); }
+    }
+  });
+  cv.addEventListener('pointermove', function (e) { if (S.little && e.pointerId in down) touch(e); });
+  cv.addEventListener('pointerup', lift);
+  cv.addEventListener('pointercancel', lift);
+  cv.addEventListener('contextmenu', function (e) { if (S.little) e.preventDefault(); });
+  $('kid').onclick = function () { setLittle(true); };
+  $('grown').onclick = function () { setLittle(false); };
+  addEventListener('keydown', function (e) {
+    var tag = e.target && e.target.tagName;
+    if (tag === 'INPUT') return;
+    if (S.little) {
+      // any letter or number lays the next stone, so banging the keyboard writes a song
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      if (e.key === 'Enter' || e.key === ' ') { if (tag === 'BUTTON' || tag === 'A') return; rideLittle(); }
+      else if (e.key.length === 1) { paint(S.next, e.key.charCodeAt(0) % 5); S.next = (S.next + 1) % 6; }
+      else return;
+      e.preventDefault();
+      return;
+    }
+    if (e.key === 'ArrowLeft') select(S.sel - 1);
+    else if (e.key === 'ArrowRight') select(S.sel + 1);
+    else if (e.key === 'ArrowUp') tune(1);
+    else if (e.key === 'ArrowDown') tune(-1);
+    else if (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') play('ride');
+    else if ((e.key === 'Delete' || e.key === 'Backspace') && S.lvl === 4) { stop(); S.free[S.sel] = null; save(); draw(); }
+    else return;
+    e.preventDefault();
+  });
+  window.__S = S;
+  level(0);
+  if (typeof location !== 'undefined' && location.hash === '#little') setLittle(true);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -19,6 +19,7 @@
 - [CloudOps, DevOps, SRE, platform or FDE: which one am I?](https://abhijeetmahadik.com/about/): which cloud roles his work covers since 2018, with evidence for each and an honest list of gaps
 - [Software you can hold](https://abhijeetmahadik.com/builds/): hardware builds with status for each: ESP32 desk ticker (working), Arduino LED light blade, LFP battery pack, aeroponic tower, kukri stand
 - [I find the real problem, then ship the fix](https://abhijeetmahadik.com/engineering/): one-page summary of his engineering work: six results, stack and experience
+- [What my agents built while I slept](https://abhijeetmahadik.com/lab/): browser games and a time sheet made by an unattended loop of AI agents, how the loop is limited and checked, and what failed
 - [Zero to LLMOps: a free 180-day course](https://abhijeetmahadik.com/learn/zero-to-llmops/): free 180-day curriculum in seven phases, with what each covers, who it suits and how to start today
 - [Your AWS bill, smaller. Your system, untouched.](https://abhijeetmahadik.com/services/aws-cost-optimization/): independent AWS cost optimization consulting by Abhijeet Mahadik for startups and SaaS teams in the US, UK, Europe and the UAE: first checks, how a project works, limits
 - [AI agents for operations: what I trust them with](https://abhijeetmahadik.com/work/ai-agents-for-operations/): which operations tasks suit an AI agent, a permission ladder, and how to score agents with an LLM judge

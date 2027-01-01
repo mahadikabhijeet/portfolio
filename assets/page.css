@@ -43,3 +43,11 @@ footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; p
 @media (max-width:600px) { .wins li { grid-template-columns:1fr; } }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 h1 { text-wrap:balance; }
+.toys { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(260px,100%),1fr)); gap:16px; margin:20px 0; }
+.toys a { display:flex; flex-direction:column; gap:4px; padding-bottom:16px; border:1px solid var(--line); border-radius:18px; overflow:hidden; background:var(--card); color:var(--ink); text-decoration:none; }
+.toys a:hover strong { text-decoration:underline; } .toys img { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; } .toys strong { padding:10px 18px 0; font-size:19px; } .toys span { padding:0 18px; font-size:16px; }
+/* big screens: scale the whole page so text stays readable; every vh is divided by --z because zoom multiplies it */
+:root { --z:1; } body { zoom:var(--z); }
+@media (min-width:1800px) and (min-height:860px) { :root { --z:1.2; } }
+@media (min-width:2400px) and (min-height:1150px) { :root { --z:1.5; } }
+@media (min-width:3600px) and (min-height:1750px) { :root { --z:2.25; } }

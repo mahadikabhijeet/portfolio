@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="data:,">
+<title>Rainkeep: catch the monsoon</title>
+<style>
+  body{margin:0;background:#1d2a2e;color:#f1e9d8;font:16px/1.4 system-ui,sans-serif}
+  main{max-width:560px;margin:0 auto;padding:10px}
+  h1{margin:4px 0;font-size:24px} p{margin:6px 0}
+  a{color:#9fd3e0}
+  canvas{display:block;width:100%;touch-action:none;border-radius:6px;outline:none}
+  canvas:focus{box-shadow:0 0 0 2px #f2c14e}
+  .row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  button{font:inherit;background:#34474d;color:#f1e9d8;border:1px solid #56717a;border-radius:6px;padding:9px 12px;cursor:pointer}
+  button[aria-pressed="true"]{background:#f2c14e;color:#1d2a2e;border-color:#f2c14e}
+  button.go{background:#2f7f9e;border-color:#6cc0dc}
+  button:disabled{opacity:.4;cursor:default}
+  #status{font-weight:600}
+  #ledger{color:#9fd3e0;font-size:14px;min-height:20px}
+  #say{background:#26373c;border-left:4px solid #f2c14e;padding:8px 10px;border-radius:4px;min-height:44px}
+  small{color:#b9c6c4}
+/* big screens: scale the whole page so text stays readable; every vh is divided by --z because zoom multiplies it */
+:root { --z:1; } body { zoom:var(--z); }
+@media (min-width:1800px) and (min-height:860px) { :root { --z:1.2; } }
+@media (min-width:2400px) and (min-height:1150px) { :root { --z:1.5; } }
+@media (min-width:3600px) and (min-height:1750px) { :root { --z:2.25; } }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="/play/">← The Monsoon Marches</a></p>
+  <h1>Rainkeep</h1>
+  <p><small>This fort has no army. It fights thirst. Every stone you build with is a hole you dug.</small></p>
+  <div class="row" id="levels"></div>
+  <p id="say" aria-live="polite"></p>
+  <p id="status"></p>
+  <p id="ledger" aria-live="off"></p>
+  <canvas id="c" tabindex="0" aria-label="Fort map. Arrow keys move, D digs, W builds, Z undoes, Enter brings the rain."></canvas>
+  <div class="row">
+    <button id="dig" aria-pressed="true">⛏ Dig (D)</button>
+    <button id="wall" aria-pressed="false">🧱 Wall (W)</button>
+    <button id="undo">↶ Undo (Z)</button>
+    <button id="go" class="go">🌧 Bring the monsoon (Enter)</button>
+  </div>
+  <div class="row">
+    <button id="hint" aria-pressed="false">👴 Ask the old keeper (H)</button>
+    <button id="reset">Start over (R)</button>
+    <button id="under" aria-pressed="false">🕳 Under the sand (U)</button>
+    <button id="sound" aria-pressed="true">🔊 Sound</button>
+  </div>
+  <p><small>Brown is soil: it leaks. Blue-grey is rock: it holds, but digging it takes 2 days of work.
+  Numbers are heights. Water runs downhill and is lost off the edge of the map.
+  In the dry season, wide shallow pools dry up first. Deep ones last.
+  At a fort with a well, water that soaks into soil is not gone: it creeps downhill under the sand, where the sun cannot drink it.</small></p>
+</main>
+
+<script type="application/json" id="data">
+{"rules":{"rain":0.012,"rainTicks":250,"settleTicks":350,"soakRain":0.0012,"floodDepth":0.55,"days":240,"evap":0.006,"soakDry":0.02,"drink":0.06},
+"levels":[
+{"name":"Kettle Step","story":"Keeper Ondu: \"One gully, good rock. Dig in the gully, then put the stone across it, downhill of your hole.\"",
+"h":["99987766778999","88887655678888","88876655667888","88776555567788","77765544556777","77665444456677","66655433455666","66654333345666","55544322344555","55543322334555","44433211233444","44432211223444","33332100123333","33321100112333"],
+"rock":["..............","..............","..............","..............","....######....","....######....","....######....","....######....","....######....","....######....","....######....","..............","..............",".............."],
+"houses":[[2,12],[3,12],[10,12],[11,12]],"stone":4,"work":60,
+"answer":[["d",5,8],["d",6,8],["d",7,8],["d",8,8],["d",5,8],["d",6,8],["d",7,8],["d",8,8],["d",5,7],["d",6,7],["d",7,7],["d",8,7],["w",3,9],["w",4,9],["w",5,9],["w",6,9],["w",7,9],["w",8,9],["w",9,9],["w",10,9],["w",4,9],["w",5,9],["w",6,9],["w",7,9],["w",8,9],["w",9,9],["d",5,6],["d",6,6],["d",7,6],["d",8,6],["w",6,9],["w",7,9]]},
+{"name":"Sieve Hollow","story":"Miri the postrider, over the engine: \"Their gully drinks everything! The good rock is up on the east shelf.\"",
+"h":["98876667889999","88766566788888","87765556778888","87665556678888","77654445677777","76554445567777","66544344345566","65443334344466","55433233234455","54432223233355","44322122344444","43321112334444","33211011233333","32210001223333"],
+"rock":["..............","..............","..............","..............","..............","........#####.","........#####.","........#####.","........#####.","........#####.","........#####.","..............","..............",".............."],
+"houses":[[2,12],[3,12],[10,12],[11,12]],"stone":6,"work":70,
+"answer":[["w",2,11],["w",3,11],["d",8,6],["d",8,7],["d",8,8],["d",8,9],["d",8,6],["d",8,7],["d",8,8],["d",8,9],["d",8,4],["d",8,5],["d",8,6],["d",8,7],["d",9,9],["d",10,9],["d",9,9],["d",10,9],["d",9,9],["d",10,9],["d",10,7],["d",11,7],["d",10,7],["d",11,7],["d",10,7],["d",11,7],["d",10,7],["d",11,7],["d",11,9],["d",12,9],["d",11,9],["d",12,9]]},
+{"name":"Two-Tongue","story":"Miri, pointing at the sand: \"Two streams, and nobody may dig under the houses. Rock there is none, only that buried ledge below the well. Their grandmothers say a tank that leaks is not a tank that fails.\"","h":["87678999987678","98767899876789","87656788765678","88765677656788","77654566545677","77765455456777","66654344345666","66665433456666","55554322345555","55554322345555","44443211234444","44443211234444","33332100123333","33332100123333"],"rock":["..............","..............","..............","..............","..............","..............","..............","..............","..............","..............","..............","..............","...########...",".............."],"houses":[[4,10],[4,11],[9,10],[9,11]],"well":[6,10],"village":9,"stone":4,"work":70,"stars":[150,180,210],"rules":{"soakRain":0.0011,"soakDry":0.04,"creep":0.015,"drink":0.05,"days":210},"answer":[["d",4,6],["d",5,6],["d",6,6],["d",4,5],["d",5,5],["d",6,5],["w",5,7],["w",5,7],["w",6,7],["w",6,7],["w",6,7],["w",7,7],["w",7,7],["d",6,7],["d",5,6],["w",4,8],["w",5,8],["w",6,8],["w",7,8],["w",8,8],["d",7,6],["d",7,6],["d",8,6],["d",8,6],["d",9,6],["d",9,6],["d",7,5],["d",7,5],["d",8,5],["d",8,5],["d",9,5],["d",9,5],["w",5,7],["w",6,7],["w",6,7],["w",7,7],["w",7,7],["w",7,7],["w",8,7],["w",8,7],["w",9,7],["d",7,6],["d",8,6],["d",9,6],["w",5,7],["w",6,7],["w",7,7],["w",8,7],["w",9,7],["d",6,7],["d",5,6],["w",5,8],["w",6,8],["w",7,8]]}
+]}
+</script>
+
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const N = 14, CELLS = N * N;
+let R = DATA.rules;
+const POND = {name:"Duck Pond", pond:true,
+  story:"No goals here. Dig, build, and tap the cloud button. Ducks come to deep water. Tap a duck (or move onto it and press Q).",
+  rules:{rain:0.004, soakRain:0},              // slow gentle rain, and the pond bed never drinks it
+  h:DATA.levels[0].h, rock:DATA.levels[0].rock, houses:DATA.levels[0].houses, stone:999, work:9999, answer:[]};
+const LEVELS = DATA.levels.concat([POND]);
+const $ = id => document.getElementById(id);
+const canvas = $('c'), g = canvas.getContext('2d');
+
+let L, li = 0, h, base, rock, houses, stone, work, moves, water, peak, phase, tool = 'd';
+let cursor = 6 * N + 6, tick = 0, days = 0, showHint = false, dirty = true, frame = 0;
+let ground, share, tally, showUnder = false;
+let best = {};
+try { best = JSON.parse(localStorage.getItem('rainkeep') || '{}'); } catch (e) {}
+
+function load(i) {
+  li = i; L = LEVELS[i]; R = Object.assign({}, DATA.rules, L.rules);
+  h = []; rock = [];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    h.push(+L.h[y][x]); rock.push(L.rock[y][x] === '#');
+  }
+  base = h.slice();
+  houses = new Set(L.houses.map(p => p[1] * N + p[0]));
+  stone = L.stone; work = 0; moves = []; showHint = false;
+  water = new Array(CELLS).fill(0); peak = water.slice();
+  share = flows(); showUnder = false; clearTally();
+  phase = 'plan';
+  say(L.story);
+  refresh();
+}
+
+function say(t) { $('say').textContent = t; }
+const inVillage = i => L.village !== undefined && ((i / N) | 0) >= L.village;
+const nearWell = i => Math.abs(i % N - L.well[0]) <= 2 && Math.abs(((i / N) | 0) - L.well[1]) <= 1;
+function clearTally() {
+  ground = new Array(CELLS).fill(0);
+  tally = {rain:0, edge:0, soil:0, sun:0, drunk:0, well:0, plain:0};
+}
+// where ground water creeps from each cell, fixed by the land before anyone dug; -1 = off the south edge
+function flows() {
+  return base.map((v, i) => {
+    const x = i % N, y = (i / N) | 0, lows = [];
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const a = x + dx, b = y + dy;
+      if (b >= N) lows.push([-1, v + 1]);
+      else if (a >= 0 && a < N && b >= 0) { const j = b * N + a; if (!rock[j] && v > base[j]) lows.push([j, v - base[j]]); }
+    }
+    const tot = lows.reduce((s, l) => s + l[1], 0);
+    return lows.map(([j, d]) => [j, d / tot]);
+  });
+}
+
+function edit(i, t) {
+  if (phase !== 'plan' && !L.pond) return;    // in the pond, small hands dig in the rain too
+  if (houses.has(i)) return say("That is somebody's house.");
+  if (inVillage(i)) return say("Village ground. Nobody digs under the houses; build above the dashed line.");
+  const cost = (t === 'd' && rock[i]) ? 2 : 1;
+  if (work + cost > L.work) return say('No days of work left before the rains. Undo something, or bring the monsoon.');
+  if (t === 'd') {
+    if (h[i] <= 0) return say('Cannot dig any lower here.');
+    h[i]--; stone++; blip(130);
+  } else {
+    if (stone <= 0) return say('No stone. Dig a hole first: that is where stone comes from.');
+    if (h[i] >= 9) return say('That wall is as tall as it can stand.');
+    h[i]++; stone--; blip(230);
+  }
+  work += cost; moves.push([i, t, cost]); refresh();
+}
+
+function undo() {
+  if (phase !== 'plan' || !moves.length) return;
+  const [i, t, cost] = moves.pop();
+  if (t === 'd') { h[i]++; stone--; } else { h[i]--; stone++; }
+  work -= cost; refresh();
+}
+
+// ---- water: code/rainsim.py mirrors these two functions; change both together ----
+function waterStep(raining) {
+  if (raining) { for (let i = 0; i < CELLS; i++) water[i] += R.rain; tally.rain += R.rain * CELLS; }
+  const d = new Array(CELLS).fill(0);
+  for (let i = 0; i < CELLS; i++) {
+    const wi = water[i];
+    if (wi <= 0) continue;
+    const x = i % N, y = (i / N) | 0, level = h[i] + wi, lows = [];
+    let tot = 0;
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const a = x + dx, b = y + dy;
+      let j = -1, df = wi + 1;
+      if (a >= 0 && a < N && b >= 0 && b < N) { j = b * N + a; df = level - (h[j] + water[j]); }
+      if (df > 0) { lows.push([j, df]); tot += df; }
+    }
+    if (!lows.length) continue;
+    const amt = Math.min(wi, tot / (lows.length + 1));
+    d[i] -= amt;
+    for (const [j, df] of lows) if (j >= 0) d[j] += amt * df / tot; else tally.edge += amt * df / tot;
+  }
+  for (let i = 0; i < CELLS; i++) {
+    water[i] += d[i];
+    if (!rock[i]) {
+      const s = Math.min(Math.max(water[i], 0), R.soakRain);
+      water[i] -= s;
+      if (L.well) ground[i] += s; else tally.soil += s;
+    }
+    if (water[i] < 1e-6) water[i] = 0;
+    if (water[i] > peak[i]) peak[i] = water[i];
+  }
+}
+
+function dryDay() {           // returns false when the village runs dry
+  for (let i = 0; i < CELLS; i++) if (water[i] > 0) {
+    const s = rock[i] ? 0 : Math.min(water[i], R.soakDry);
+    water[i] -= s;
+    const e = Math.min(water[i], R.evap);
+    water[i] -= e;
+    tally.sun += e;
+    if (L.well) ground[i] += s; else tally.soil += s;
+  }
+  let need = R.drink;
+  if (L.well) {
+    const d = new Array(CELLS).fill(0);
+    for (let i = 0; i < CELLS; i++) if (ground[i] > 0 && share[i].length) {
+      const m = R.creep * ground[i];
+      d[i] -= m;
+      for (const [j, f] of share[i]) if (j >= 0) d[j] += m * f; else tally.plain += m * f;
+    }
+    let avail = 0;
+    for (let i = 0; i < CELLS; i++) { ground[i] += d[i]; if (nearWell(i)) avail += ground[i]; }
+    const got = Math.min(avail, need);
+    if (got > 0) for (let i = 0; i < CELLS; i++) if (nearWell(i)) ground[i] *= 1 - got / avail;
+    need -= got; tally.well += got; tally.drunk += got;
+  }
+  if (need <= 1e-12) return true;
+  let tot = 0;
+  for (let i = 0; i < CELLS; i++) tot += water[i];
+  if (tot < need) return false;
+  const k = 1 - need / tot;
+  for (let i = 0; i < CELLS; i++) water[i] *= k;
+  tally.drunk += need;
+  return true;
+}
+// ---------------------------------------------------------------------------------
+
+function monsoon() {
+  if (L.pond) { if (phase !== 'rain') rainSound(true); tick = 0; phase = 'rain'; return refresh(); }
+  if (phase === 'done' || phase === 'dry' || phase === 'rain') return backToPlan();
+  water.fill(0); peak.fill(0); tick = 0; days = 0; showHint = false; showUnder = false; clearTally();
+  phase = 'rain'; rainSound(true);
+  say('The clouds arrive.');
+  refresh();
+}
+
+function backToPlan() {
+  rainSound(false);
+  water.fill(0); peak.fill(0); showUnder = false; clearTally(); phase = 'plan';
+  say('Your digging is still there. Change what you like, then bring the rain again.');
+  refresh();
+}
+
+const flooded = () => [...houses].filter(i => peak[i] > R.floodDepth);
+
+function finish() {
+  phase = 'done';
+  const wet = flooded().length;
+  const need = L.stars || [120, 180, 240];
+  let stars = days >= need[2] ? 3 : days >= need[1] ? 2 : days >= need[0] ? 1 : 0;
+  if (wet) stars = Math.min(stars, 1);
+  let note = wet ? wet + ' house(s) flooded. Give the water somewhere else to go, or hold it higher up.'
+    : days >= R.days ? 'The village drank until the next rains. Old Burble the tortoise is pleased.'
+    : days >= need[0] ? (L.well ? 'They will manage, thinly. More water held above the village means a longer well.'
+      : 'They will manage, thinly. Deeper holds longer than wider.')
+    : L.well ? 'The well ran dry. Tanks above the village keep feeding it after their own water is gone.'
+    : 'The tanks ran dry. The line below the map says where the water went.';
+  say('★'.repeat(stars) + '☆'.repeat(3 - stars) + '  Water for ' + days + ' of ' + R.days + ' dry days. ' + note);
+  if (stars > (best[L.name] || 0)) {
+    best[L.name] = stars;
+    try { localStorage.setItem('rainkeep', JSON.stringify(best)); } catch (e) {}
+  }
+  refresh();
+}
+
+function advance() {
+  if (phase === 'rain') {
+    const rainFor = L.pond ? 180 : R.rainTicks, total = L.pond ? 200 : R.rainTicks + R.settleTicks;
+    for (let n = 0; n < (L.pond ? 1 : 2) && tick < total; n++, tick++) {
+      waterStep(tick < rainFor);
+      if (tick + 1 === rainFor) rainSound(false);
+    }
+    if (tick >= total) {
+      if (L.pond) { phase = 'plan'; }
+      else {
+        phase = 'dry'; showUnder = !!L.well;
+        say(L.well ? 'The rain stops. Watch under the sand: the blue is creeping down to the well.'
+          : 'The rain stops. Now the long dry season.');
+      }
+      refresh();
+    }
+    dirty = true;
+  } else if (phase === 'dry') {
+    for (let n = 0; n < 2 && phase === 'dry'; n++) {
+      if (days >= R.days || !dryDay()) finish(); else days++;
+    }
+    showStatus(); dirty = true;
+  } else if (L.pond && water.some(w => w > 0) && frame % 2 === 0) {
+    waterStep(false); dirty = true;           // the pond keeps flowing while you dig
+  }
+}
+
+function showStatus() {
+  let s;
+  if (L.pond) s = 'Duck Pond: endless stone';
+  else if (phase === 'plan') s = 'Stone ' + stone + ' · Days of work left ' + (L.work - work) +
+    (best[L.name] ? ' · Best ' + '★'.repeat(best[L.name]) : '');
+  else if (phase === 'rain') s = 'Monsoon…';
+  else s = 'Dry season: day ' + days + ' of ' + R.days;
+  if ($('status').textContent !== s) $('status').textContent = s;
+  const l = L.pond || phase === 'plan' ? '' : ledgerText();
+  if ($('ledger').textContent !== l) $('ledger').textContent = l;
+}
+function account() {
+  const sum = a => a.reduce((s, v) => s + v, 0);
+  let under = 0, stuck = 0;
+  for (let i = 0; i < CELLS; i++) if (L.well && nearWell(i)) under += ground[i]; else stuck += ground[i];
+  return {edge: tally.edge, soil: tally.soil, sun: tally.sun, drunk: tally.drunk, tanks: sum(water),
+    under: under, stuck: stuck, plain: tally.plain};
+}
+function ledgerText() {
+  const a = account(), pc = v => Math.round(100 * v / (tally.rain || 1)) + '%';
+  let s = 'Of all the rain: ran off the edge ' + pc(a.edge);
+  if (L.well) s += ' · drunk ' + pc(a.drunk) + ' (' + pc(tally.well) + ' up the well) · still in tanks ' + pc(a.tanks) +
+    ' · sun ' + pc(a.sun) + ' · under the village ' + pc(a.under) + ' · under other ground ' + pc(a.stuck) +
+    ' · gone to the plain ' + pc(a.plain);
+  else s += ' · into the soil ' + pc(a.soil) + ' · sun ' + pc(a.sun) + ' · drunk ' + pc(a.drunk) + ' · still in tanks ' + pc(a.tanks);
+  return s;
+}
+
+function refresh() {
+  showStatus();
+  [...$('levels').children].forEach((b, i) => b.setAttribute('aria-pressed', i === li));
+  $('dig').setAttribute('aria-pressed', tool === 'd');
+  $('wall').setAttribute('aria-pressed', tool === 'w');
+  $('hint').setAttribute('aria-pressed', showHint);
+  $('hint').disabled = !!L.pond || phase !== 'plan';
+  $('undo').disabled = phase !== 'plan' || !moves.length;
+  $('under').disabled = !L.well;
+  $('under').setAttribute('aria-pressed', showUnder);
+  $('go').textContent = L.pond ? '☁ Make it rain (Enter)'
+    : phase === 'plan' ? '🌧 Bring the monsoon (Enter)' : '✎ Back to building (Enter)';
+  dirty = true;
+}
+
+// ---- drawing ----
+function draw() {
+  const size = canvas.clientWidth || 320, dpr = window.devicePixelRatio || 1;
+  const px = Math.round(size * dpr);
+  if (canvas.width !== px || canvas.height !== px) { canvas.width = canvas.height = px; }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const s = size / N;
+  const delta = new Array(CELLS).fill(0);
+  if (showHint) for (const [t, x, y] of L.answer) delta[y * N + x] += t === 'd' ? -1 : 1;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let i = 0; i < CELLS; i++) {
+    const x = (i % N) * s, y = ((i / N) | 0) * s, v = h[i];
+    g.fillStyle = rock[i] ? `hsl(205,14%,${24 + v * 5}%)` : `hsl(30,38%,${22 + v * 5}%)`;
+    g.fillRect(x, y, s + 0.5, s + 0.5);
+    const south = i + N < CELLS ? h[i + N] : 0;
+    if (v > south) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, y + s - Math.min(s * .4, (v - south) * s * .14), s, Math.min(s * .4, (v - south) * s * .14)); }
+    if (h[i] > base[i]) {                       // laid stone
+      g.strokeStyle = '#e9dcc0'; g.lineWidth = 1.5; g.strokeRect(x + 2, y + 2, s - 4, s - 4);
+      g.beginPath(); g.moveTo(x + 2, y + s / 2); g.lineTo(x + s - 2, y + s / 2); g.stroke();
+    } else if (h[i] < base[i]) {                // dug
+      g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 2; g.strokeRect(x + 2, y + 2, s - 4, s - 4);
+    }
+    const w = showUnder ? 0 : water[i];
+    if (showUnder) drawUnder(i, x, y, s);
+    if (w > 0.02) {
+      g.fillStyle = `rgba(${Math.max(30, 90 - w * 25)},${Math.max(110, 190 - w * 30)},230,${Math.min(.92, .25 + w * .4)})`;
+      g.fillRect(x, y, s + 0.5, s + 0.5);
+    }
+    g.fillStyle = v > 5 ? 'rgba(0,0,0,.45)' : 'rgba(255,255,255,.45)';
+    g.font = (s * .34) + 'px system-ui';
+    if (!houses.has(i)) g.fillText(v, x + s / 2, y + s / 2);
+    if (delta[i]) {
+      const left = delta[i] - (h[i] - base[i]);
+      if (left) {
+        g.fillStyle = '#ffe27a'; g.font = 'bold ' + (s * .5) + 'px system-ui';
+        g.fillText((left > 0 ? '+' : '−') + Math.abs(left), x + s / 2, y + s / 2);
+      }
+    }
+  }
+  if (L.well) {                                   // village ground, and the well
+    g.strokeStyle = '#f2c14e'; g.lineWidth = 2; g.beginPath();
+    for (let k = 0; k < N; k++) { g.moveTo(k * s + s * .15, L.village * s); g.lineTo(k * s + s * .7, L.village * s); }
+    g.stroke();
+    const wx = (L.well[0] + .5) * s, wy = (L.well[1] + .5) * s;
+    g.fillStyle = '#e9dcc0'; g.beginPath(); g.arc(wx, wy, s * .4, 0, 7); g.fill();
+    g.fillStyle = tally.rain && phase === 'done' && days < R.days ? '#3b2f22' : '#2f7f9e';
+    g.beginPath(); g.arc(wx, wy, s * .24, 0, 7); g.fill();
+  }
+  for (const i of houses) {
+    const x = (i % N) * s, y = ((i / N) | 0) * s, wet = peak[i] > R.floodDepth;
+    g.fillStyle = '#f3ead7'; g.fillRect(x + s * .22, y + s * .48, s * .56, s * .38);
+    g.fillStyle = wet ? '#6a5acd' : '#c4482f';
+    g.beginPath(); g.moveTo(x + s * .12, y + s * .5); g.lineTo(x + s * .5, y + s * .15); g.lineTo(x + s * .88, y + s * .5); g.fill();
+    if (wet) { g.fillStyle = '#fff'; g.font = 'bold ' + s * .5 + 'px system-ui'; g.fillText('!', x + s / 2, y + s * .66); }
+  }
+  for (const i of ducks()) {                      // ducks find deep water
+    const up = i === hop.cell && frame - hop.at < 30 ? Math.sin((frame - hop.at) / 30 * Math.PI) * s * .5 : 0;
+    const x = (i % N + .5) * s + Math.sin(frame / 40 + i) * s * .2, y = (((i / N) | 0) + .55) * s - up;
+    g.fillStyle = '#ffd84d';
+    g.beginPath(); g.ellipse(x, y, s * .24, s * .16, 0, 0, 7); g.fill();
+    g.beginPath(); g.arc(x + s * .16, y - s * .16, s * .11, 0, 7); g.fill();
+    g.fillStyle = '#e8741e'; g.fillRect(x + s * .25, y - s * .17, s * .12, s * .07);
+  }
+  if (phase === 'rain' && tick < (L.pond ? 180 : R.rainTicks)) {
+    g.strokeStyle = 'rgba(210,235,255,.45)'; g.lineWidth = 1; g.beginPath();
+    for (let k = 0; k < 90; k++) {
+      const x = (k * 73.7) % size, y = (k * 41.3 + frame * 7) % size;
+      g.moveTo(x, y); g.lineTo(x - 2, y + 9);
+    }
+    g.stroke();
+  }
+  if (document.activeElement === canvas) {
+    g.strokeStyle = '#fff'; g.lineWidth = 3;
+    g.strokeRect((cursor % N) * s + 1.5, ((cursor / N) | 0) * s + 1.5, s - 3, s - 3);
+  }
+}
+
+function ducks() {
+  const found = [];
+  if (showUnder) return found;
+  const deep = [...water.keys()].filter(i => water[i] > 0.9 && !houses.has(i)).sort((a, b) => water[b] - water[a]);
+  for (const i of deep) {
+    if (found.length >= 6) break;
+    if (found.every(j => Math.abs(i % N - j % N) > 1 || Math.abs(((i / N) | 0) - ((j / N) | 0)) > 1)) found.push(i);
+  }
+  return found;
+}
+let hop = {cell: -1, at: 0};
+function quack(i) {                               // tap a duck: it hops and says so
+  if (!L.pond || !ducks().includes(i)) return false;
+  hop = {cell: i, at: frame}; dirty = true;
+  const a = audio(); if (!a) return true;
+  for (const t of [0, .17]) {
+    const o = a.createOscillator(), band = a.createBiquadFilter(), v = a.createGain(), at = a.currentTime + t;
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(520, at); o.frequency.exponentialRampToValueAtTime(300, at + .13);
+    band.type = 'bandpass'; band.frequency.value = 1100; band.Q.value = 2;
+    v.gain.setValueAtTime(.25, at); v.gain.exponentialRampToValueAtTime(.001, at + .14);
+    o.connect(band).connect(v).connect(a.destination); o.start(at); o.stop(at + .15);
+  }
+  return true;
+}
+
+function drawUnder(i, x, y, s) {
+  g.fillStyle = 'rgba(10,14,22,.62)'; g.fillRect(x, y, s + 0.5, s + 0.5);
+  if (ground[i] > 0.01) {
+    g.fillStyle = `rgba(60,170,235,${Math.min(.95, .15 + ground[i] * .6)})`;
+    g.fillRect(x, y, s + 0.5, s + 0.5);
+  }
+  if (share[i].length && !rock[i]) {             // a short stroke toward where it creeps
+    const [j, f] = share[i].reduce((a, b) => b[1] > a[1] ? b : a);
+    const dx = j < 0 ? 0 : (j % N) - (i % N), dy = j < 0 ? 1 : ((j / N) | 0) - ((i / N) | 0);
+    const move = ground[i] > 0.05 ? (frame % 60) / 60 * .2 : 0;
+    g.fillStyle = 'rgba(255,255,255,.4)';
+    g.fillRect(x + s * (.45 + dx * (.22 + move)), y + s * (.45 + dy * (.22 + move)), s * .1, s * .1);
+  }
+}
+
+// ---- sound (made here, nothing downloaded) ----
+let ac = null, rainNode = null, soundOn = true;
+function audio() {
+  if (!soundOn) return null;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+  } catch (e) { return null; }
+  return ac;
+}
+function blip(f) {
+  const a = audio(); if (!a) return;
+  // until a phone allows sound, blips only wait: keep the first cell's, not a pile from a whole drag
+  if (a.state !== 'running' && stroke && stroke.size > 1) return;
+  const o = a.createOscillator(), v = a.createGain();
+  o.type = 'triangle'; o.frequency.value = f;
+  v.gain.setValueAtTime(.12, a.currentTime); v.gain.exponentialRampToValueAtTime(.001, a.currentTime + .12);
+  o.connect(v).connect(a.destination); o.start(); o.stop(a.currentTime + .13);
+}
+function rainSound(on) {
+  if (rainNode) { try { rainNode.stop(); } catch (e) {} rainNode = null; }
+  const a = on && audio(); if (!a) return;
+  const buf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate), d = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < d.length; i++) { last = last * .6 + (Math.random() * 2 - 1) * .4; d[i] = last; }
+  const src = a.createBufferSource(), v = a.createGain();
+  src.buffer = buf; src.loop = true; v.gain.value = .12;
+  src.connect(v).connect(a.destination); src.start(); rainNode = src;
+}
+
+// ---- input ----
+function cellAt(e) {
+  const r = canvas.getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left) / r.width * N), y = Math.floor((e.clientY - r.top) / r.height * N);
+  return (x >= 0 && x < N && y >= 0 && y < N) ? y * N + x : -1;
+}
+let stroke = null;
+function touchCell(e) {
+  const i = cellAt(e);
+  if (i < 0 || !stroke || stroke.has(i)) return;
+  stroke.add(i); cursor = i; edit(i, tool); dirty = true;
+}
+canvas.addEventListener('pointerdown', e => {
+  e.preventDefault(); canvas.focus({preventScroll:true}); canvas.setPointerCapture(e.pointerId);
+  if (quack(cellAt(e))) return;
+  stroke = new Set(); touchCell(e);
+});
+canvas.addEventListener('pointermove', e => { if (stroke) touchCell(e); });
+canvas.addEventListener('pointerup', () => { stroke = null; audio(); });   // phones allow sound only now
+canvas.addEventListener('pointercancel', () => stroke = null);
+// the rain noise loops: stop it when the page is put away, or it can go on with nothing on screen
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+
+function pick(t) { tool = t; refresh(); }
+function toggleHint() {
+  if (L.pond || phase !== 'plan') return;
+  showHint = !showHint;
+  if (showHint) say('Keeper Ondu scratches one answer in the dust: + is wall, − is dig. Dig first, for the stone. There are other answers.');
+  refresh();
+}
+$('dig').onclick = () => pick('d');
+$('wall').onclick = () => pick('w');
+$('undo').onclick = undo;
+$('go').onclick = monsoon;
+$('hint').onclick = toggleHint;
+function toggleUnder() { if (L.well) { showUnder = !showUnder; refresh(); } }
+$('under').onclick = toggleUnder;
+$('reset').onclick = () => { rainSound(false); load(li); };
+$('sound').onclick = () => {
+  soundOn = !soundOn; if (!soundOn) rainSound(false);
+  $('sound').setAttribute('aria-pressed', soundOn);
+  $('sound').textContent = soundOn ? '🔊 Sound' : '🔇 Quiet';
+};
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  const step = {arrowleft:[-1,0], arrowright:[1,0], arrowup:[0,-1], arrowdown:[0,1]}[k];
+  if (step) {
+    e.preventDefault(); canvas.focus({preventScroll:true});
+    const x = Math.max(0, Math.min(N - 1, cursor % N + step[0]));
+    const y = Math.max(0, Math.min(N - 1, ((cursor / N) | 0) + step[1]));
+    cursor = y * N + x; dirty = true;
+  } else if (k === 'd' || k === 'w') { canvas.focus({preventScroll:true}); pick(k); edit(cursor, k); }
+  else if (k === 'q') quack(cursor);
+  else if (k === 'z') undo();
+  else if (k === 'h') toggleHint();
+  else if (k === 'u') toggleUnder();
+  else if (k === 'r') $('reset').click();
+  else if (k === 'enter' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') monsoon();
+});
+window.addEventListener('resize', () => dirty = true);
+
+LEVELS.forEach((lv, i) => {
+  const b = document.createElement('button');
+  b.textContent = lv.name; b.onclick = () => { rainSound(false); load(i); };
+  $('levels').appendChild(b);
+});
+load(0);
+(function loop() {
+  frame++;
+  advance();
+  if (dirty || ((water.some(w => w > 0.9) || showUnder) && frame % 3 === 0)) { dirty = false; draw(); }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="data:,">
+<title>The Monsoon Marches</title>
+<style>
+  body{margin:0;background:#1d2a2e;color:#f1e9d8;font:17px/1.5 system-ui,sans-serif}
+  main{max-width:560px;margin:0 auto;padding:16px}
+  a{color:#f2c14e}
+  svg{width:100%;height:auto;background:#26373c;border-radius:8px}
+  text{fill:#f1e9d8;font:14px system-ui,sans-serif}
+/* big screens: scale the whole page so text stays readable; every vh is divided by --z because zoom multiplies it */
+:root { --z:1; } body { zoom:var(--z); }
+@media (min-width:1800px) and (min-height:860px) { :root { --z:1.2; } }
+@media (min-width:2400px) and (min-height:1150px) { :root { --z:1.5; } }
+@media (min-width:3600px) and (min-height:1750px) { :root { --z:2.25; } }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="/lab/">Abhijeet Mahadik: what my agents built</a></p>
+  <h1>The Monsoon Marches</h1>
+  <p>Old hill forts above a dry plain. None was built against an army. They were built against thirst.</p>
+  <svg viewBox="0 0 400 220" role="img" aria-label="Map: a fort on a ridge with a stream running down to the plain">
+    <path d="M0 180 L70 90 L120 130 L200 45 L290 135 L340 100 L400 170 L400 220 L0 220Z" fill="#6b5236"/>
+    <path d="M200 70 C185 105 225 130 205 160 S215 200 190 220" stroke="#5fb4d6" stroke-width="5" fill="none"/>
+    <a href="/play/rainkeep/">
+      <path d="M176 66 V38 h8 v8 h8 v-8 h16 v8 h8 v-8 h8 V66Z" fill="#c9bfa8"/>
+      <text x="200" y="24" text-anchor="middle">Rainkeep</text>
+    </a>
+    <a href="/play/ruts/">
+      <path d="M45 150 v16 M52 150 v16 M59 150 v16 M69 150 v16 M79 150 v16 M93 150 v16 M107 150 v16" stroke="#e9dcc0" stroke-width="3"/>
+      <path d="M118 140 v-16 l10 -4 v16" stroke="#f2c14e" stroke-width="3" fill="none"/>
+      <circle cx="114" cy="141" r="5" fill="#f2c14e"/><circle cx="124" cy="137" r="5" fill="#f2c14e"/>
+      <text x="80" y="192" text-anchor="middle">The Singing Road</text>
+    </a>
+    <a href="/play/goat/">
+      <path d="M255 190 Q285 150 335 108" stroke="#e9dcc0" stroke-width="4" stroke-dasharray="7 6" fill="none"/>
+      <circle cx="274" cy="171" r="7" fill="none" stroke="#f1e9d8" stroke-width="3"/>
+      <circle cx="298" cy="171" r="7" fill="none" stroke="#f1e9d8" stroke-width="3"/>
+      <path d="M274 171 L282 160 H294 L298 171" stroke="#b8402c" stroke-width="4" fill="none"/>
+      <text x="300" y="205" text-anchor="middle">First Water</text>
+    </a>
+    <a href="/play/songstick/">
+      <path d="M262 62 H372" stroke="#c9a46a" stroke-width="10"/>
+      <path d="M284 54 v-5 M292 54 v-5 M300 54 v-5 M312 54 v-5 M317 54 v-5 M322 54 v-5 M327 54 v-5 M340 54 v-5 M347 54 v-5 M354 54 v-5" stroke="#e8c98f" stroke-width="3"/>
+      <text x="317" y="34" text-anchor="middle">The Song Stick</text>
+    </a>
+  </svg>
+  <ul>
+    <li><a href="/play/songstick/">The Song Stick</a>: drag your finger slowly along a toothed stick and it plays a tune. Guess the mystery stick, cut your own song, then 3D print it.</li>
+    <li><a href="/play/rainkeep/">Rainkeep</a>: dig tanks, build walls with the stone you dug, survive the dry season. In the fort called Two-Tongue, a tank that leaks is not a tank that fails. Its Duck Pond is for small hands: dig, make it rain, tap a duck to hear it quack.</li>
+    <li><a href="/play/goat/">First Water</a>: ride Miri's motorbike with an open pan of water on the back. Real slosh physics: one speed on the ruts is the wrong one. A duckling rides along. <a href="/play/goat/#little">For small hands: touch and hold to ride</a>.</li>
+    <li><a href="/play/ruts/">The Singing Road</a>: the cart ruts are music. Cut grooves, ride over them, and find out why a tune cut on the flat goes wrong on a hill. Sound on. <a href="/play/ruts/#little">For small hands: the Little road</a>, six big stones to touch, then Miri rides your tune.</li>
+  </ul>
+</main>
+</body>
+</html>

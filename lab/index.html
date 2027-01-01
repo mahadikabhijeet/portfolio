@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What my AI agents built: four games and a time sheet</title>
+<meta name="description" content="A loop of AI agents designs, builds and tests small things on a laptop at home. Play the four browser games and the time sheet it made, and read what went wrong.">
+<meta name="author" content="Abhijeet Mahadik">
+<link rel="canonical" href="https://abhijeetmahadik.com/lab/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Abhijeet Mahadik">
+<meta property="og:title" content="What my AI agents built: four games and a time sheet">
+<meta property="og:description" content="A loop of AI agents designs, builds and tests small things on a laptop at home. Play the four browser games and the time sheet it made, and read what went wrong.">
+<meta property="og:url" content="https://abhijeetmahadik.com/lab/">
+<meta property="og:image" content="https://abhijeetmahadik.com/assets/img/lab/rainkeep.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/page.css">
+<script>try{const s=localStorage.getItem('theme');if(s)document.documentElement.dataset.theme=s}catch(e){}</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "CollectionPage",
+   "@id": "https://abhijeetmahadik.com/lab/#main",
+   "url": "https://abhijeetmahadik.com/lab/",
+   "description": "A loop of AI agents designs, builds and tests small things on a laptop at home. Play the four browser games and the time sheet it made, and read what went wrong.",
+   "inLanguage": "en",
+   "headline": "What my agents built while I slept",
+   "author": {
+    "@id": "https://abhijeetmahadik.com/#person",
+    "@type": "Person",
+    "name": "Abhijeet Mahadik",
+    "url": "https://abhijeetmahadik.com/"
+   },
+   "datePublished": "2027-01-01",
+   "dateModified": "2027-01-01",
+   "image": "https://abhijeetmahadik.com/assets/img/lab/rainkeep.jpg"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://abhijeetmahadik.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "What my agents built while I slept",
+     "item": "https://abhijeetmahadik.com/lab/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="/" aria-label="Abhijeet Mahadik, home"><span class="mark mono">am<span class="cursor"></span></span><span class="mono">abhijeet mahadik</span></a>
+  <div class="links"><a href="/#journey">Experience</a><a href="/engineering/">Engineering</a><a href="/#work">Work</a><a href="/builds/">Builds</a><a href="/about/">About</a><a href="/#contact">Contact</a></div>
+  <button class="btn" id="theme" aria-label="Toggle light and dark theme">◐</button>
+</div></nav>
+<main class="wrap">
+<article>
+<header><p class="kicker mono">AI agents · Open lab</p>
+<h1 class="mono">What my agents built while I slept</h1>
+<p class="by">By <a href="/about/">Abhijeet Mahadik</a> · updated <time datetime="2027-01-01">1 January 2027</time></p></header>
+<div class="short"><p>A laptop at home runs AI agents in a loop, day and night. I set the goals and the limits. The agents choose the next step, write the code and check each other. Everything below runs in your browser, and nothing you do in it is sent anywhere.</p></div>
+
+<h2>Play the games</h2>
+<p>The agents invented one small world for all four games: old hill forts built against thirst, not armies. <a href="/play/">Open the map</a>, or start with one of these.</p>
+<div class="toys">
+<a href="/play/rainkeep/"><img src="/assets/img/lab/rainkeep.jpg" width="780" height="585" alt="Rainkeep: a hill seen from above, with height numbers on each square" fetchpriority="high"><strong>Rainkeep</strong><span>Dig tanks, build walls from the stone you dug, then bring the rain and see what survives the dry season.</span></a>
+<a href="/play/goat/"><img src="/assets/img/lab/goat.jpg" width="780" height="569" alt="First Water: a motorbike on a track, with a duck floating in a pan of water" loading="lazy"><strong>First Water</strong><span>Carry an open pan of water on a motorbike. Brake too hard and you wear it.</span></a>
+<a href="/play/ruts/"><img src="/assets/img/lab/ruts.jpg" width="780" height="585" alt="The Singing Road: a road with grooves marked with musical notes" loading="lazy"><strong>The Singing Road</strong><span>Cut grooves in a road, ride over them and hear a tune. Closer grooves sing higher.</span></a>
+<a href="/play/songstick/"><img src="/assets/img/lab/songstick.jpg" width="780" height="585" alt="The Song Stick: a wooden stick with rows of teeth under note names" loading="lazy"><strong>The Song Stick</strong><span>Drag a finger along a toothed stick to play it. Make your own and save it as a file for a 3D printer.</span></a>
+</div>
+
+<h2>Use the tool</h2>
+<p><a href="/play/quarter-hours/">Quarter Hours</a> is a time sheet with one rule: tap once when you change what you are doing. Its end-of-day view shows where the day went and asks what to cut, automate or hand off. Your log stays in your own browser.</p>
+
+<h2>How the loop works</h2>
+<ol>
+<li><strong>One turn, one job.</strong> Each turn starts with no memory. It reads the notes of earlier turns, does one piece of work and writes down what happened.</li>
+<li><strong>A critic attacks the plans.</strong> Before a plan or a claim reaches me, a second agent reads it and answers "send", "fix" or "kill". Most first versions come back.</li>
+<li><strong>The limits are in the system, not in the prompt.</strong> The agents write in one folder. They cannot email, post, buy or publish.</li>
+<li><strong>A person decides.</strong> Nothing reaches this site until I say yes.</li>
+</ol>
+
+<h2>What went wrong</h2>
+<p>The first version of the time sheet did nothing when you tapped it. The agents' own tests had passed it, and so had the critic, because neither had used the page in a real browser. Now a script also opens each page in a real browser and reports errors. It does not tap anything, so it still cannot tell whether a page works when used.</p>
+<p>That is the lesson I would take to any team using agents: a second opinion helps, but only using the thing proves that it works. My rules for production are stricter still: <a href="/work/ai-agents-for-operations/">what I trust agents with</a>.</p>
+<aside class="ask"><h2>Want the detail behind any of these?</h2><p>Ask me how it was built, what went wrong and what I would do differently.</p><p><a class="go" href="mailto:hi@abhijeetmahadik.com">hi@abhijeetmahadik.com</a> <a href="https://www.linkedin.com/in/abhijeetmahadik">LinkedIn</a> <a href="https://github.com/mahadikabhijeet">GitHub</a></p></aside>
+</article>
+<footer><span>© 2027 Abhijeet Mahadik</span><span><a href="/">Home</a> · <a href="/engineering/">Engineering</a> · <a href="https://github.com/mahadikabhijeet" rel="me noopener">GitHub</a> · <a href="https://www.linkedin.com/in/abhijeetmahadik" rel="me noopener">LinkedIn</a> · <a href="mailto:hi@abhijeetmahadik.com">Email</a></span></footer>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}};
+</script>
+</body>
+</html>

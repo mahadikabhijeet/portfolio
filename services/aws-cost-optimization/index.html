@@ -77,7 +77,7 @@
 <article>
 <header><p class="kicker mono">AWS cost optimization · Remote</p>
 <h1 class="mono">Your AWS bill, smaller. Your system, untouched.</h1>
-<p class="by">By <a href="/about/">Abhijeet Mahadik</a> · updated <time datetime="2026-12-31">31 December 2026</time></p></header>
+<p class="by">By <a href="/about/">Abhijeet Mahadik</a> · updated <time datetime="2027-01-01">1 January 2027</time></p></header>
 <div class="short"><p>I help startups and SaaS teams in the US, UK, Europe and the UAE reduce their AWS bill without breaking production. In my day job I took about $192K a year off one. You work with me directly: Abhijeet Mahadik, on AWS in production since 2018.</p></div>
 
 <h2>Is this you?</h2>
@@ -102,7 +102,7 @@
 <h2>How a project works</h2>
 <ol>
 <li><strong>A 30-minute call.</strong> It is free. Bring the messy version.</li>
-<li><strong>One export, no access.</strong> In Cost Explorer, group by usage type, monthly, for the last three full months, and download the CSV. It lists spend by usage type, not resource names. I send back a first read with ranges, at no cost.</li>
+<li><strong>One export, no access.</strong> In Cost Explorer, group by usage type, monthly, for the last three full months, use the Charge type filter to exclude credits and refunds, and download the CSV. It lists spend by usage type, not resource names. I send back a first read with ranges, at no cost.</li>
 <li><strong>A ranked list.</strong> Your team runs the read-only checks I send. Each confirmed item gets a monthly saving, the effort, the risk and who should approve it.</li>
 <li><strong>The fixes, if you want them.</strong> Your team makes them, or we do them together. Each one has a way back.</li>
 <li><strong>Proof.</strong> We compare the bill before and after, for the same usage.</li>
@@ -122,6 +122,8 @@
 <h2>Common questions</h2>
 <h3>How can I reduce my AWS bill quickly?</h3>
 <p>Open Cost Explorer, group by service and look at the top three. Then delete unattached disks and old snapshots, and add expiry rules to storage. Do this before you buy any commitment. My notes on <a href="/work/aws-cost-reduction/">cutting a real bill</a> show the full order.</p>
+<h3>Our AWS credits are ending. What should we do first?</h3>
+<p>See the price that the credits are hiding. In Cost Explorer, use the Charge type filter to <a href="https://docs.aws.amazon.com/cost-management/latest/userguide/ce-filtering.html">exclude credits, refunds and tax</a>, and look at the last three full months, grouped by service. That shows what the same usage costs without credits, before tax. Then open the Credits page of the Billing console and check both the expiry date and the amount remaining for each credit. A credit stops at its expiry date or when it is used up, so plan the clean-up and resizing for whichever comes first. The <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/credits-view-balance.html">amount remaining updates only at the end of each billing cycle</a>, so allow for spend since then.</p>
 <h3>Do you need access to our production systems?</h3>
 <p>No. The first read works from a billing export, and your team runs the checks. You choose what to send back. An export shows spend, not whether a resource is used, so the first read gives ranges, not findings.</p>
 <h3>Can you help with more than cost?</h3>

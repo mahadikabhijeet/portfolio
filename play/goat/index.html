@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="data:,">
+<title>First Water: Miri and the Goat</title>
+<style>
+  body{margin:0;background:#1d2a2e;color:#f1e9d8;font:16px/1.4 system-ui,sans-serif}
+  main{max-width:640px;margin:0 auto;padding:10px}
+  h1{margin:4px 0;font-size:24px} p{margin:6px 0}
+  a{color:#9fd3e0}
+  canvas{display:block;width:100%;border-radius:6px;touch-action:manipulation}
+  .row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+  button{font:inherit;background:#34474d;color:#f1e9d8;border:1px solid #56717a;border-radius:6px;padding:9px 12px;cursor:pointer;touch-action:manipulation}
+  button[aria-pressed="true"]{background:#f2c14e;color:#1d2a2e;border-color:#f2c14e}
+  .big{flex:1;padding:16px 8px;font-size:18px}
+  input[type=range]{width:100%;height:44px;accent-color:#f2c14e}
+  #status{font-weight:600}
+  #say{background:#26373c;border-left:4px solid #f2c14e;padding:8px 10px;border-radius:4px;min-height:44px}
+  small{color:#b9c6c4}
+  #littlehelp{display:none;font-size:20px;font-weight:600}
+  /* Little rider: one finger on the picture is the whole game */
+  body.little .grown{display:none}
+  body.little #littlehelp{display:block}
+  body.little canvas{touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* big screens: scale the whole page so text stays readable; every vh is divided by --z because zoom multiplies it */
+:root { --z:1; } body { zoom:var(--z); }
+@media (min-width:1800px) and (min-height:860px) { :root { --z:1.2; } }
+@media (min-width:2400px) and (min-height:1150px) { :root { --z:1.5; } }
+@media (min-width:3600px) and (min-height:1750px) { :root { --z:2.25; } }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="/play/">← The Monsoon Marches</a></p>
+  <h1>First Water</h1>
+  <p><small>A new tank will not hold until it is wetted with water from an old one. Miri carries it, in an open pan, on the back of the Goat.</small></p>
+  <div class="row grown" id="roads"></div>
+  <div class="row grown" id="pots"></div>
+  <p id="littlehelp">👆 Touch the picture and hold: the duckling rides. Let go to stop.</p>
+  <p id="say" class="grown" aria-live="polite"></p>
+  <p id="status" class="grown"></p>
+  <canvas id="c" aria-label="The road, the motorbike, and a side view of the water being carried"></canvas>
+  <label for="lever" class="grown"><small>Throttle lever: the speed Miri aims for. Slide it gently.</small></label>
+  <input id="lever" class="grown" type="range" min="0" max="12" step="0.5" value="0">
+  <div class="row grown">
+    <button id="slower" class="big">◀ Slower (←)</button>
+    <button id="stop" class="big">■ Slam the brake (Space)</button>
+    <button id="faster" class="big">Faster ▶ (→)</button>
+  </div>
+  <div class="row">
+    <button id="little" aria-pressed="false">🐥 Little rider: nothing spills</button>
+    <button id="again" class="grown">Start over (R)</button>
+    <button id="hint" class="grown">👴 Ask the old keeper (H)</button>
+    <button id="sound" aria-pressed="true">🔊 Sound</button>
+  </div>
+  <p class="grown"><small>Stop inside the gate. The sun drinks a little all the way, faster from a wide pan.
+  The blue line in the bottom picture is the real shape of the water. If it climbs over the rim, you lose it.</small></p>
+</main>
+
+<script id="core">
+"use strict";
+// ---- the physics: a motorbike on a road, and water sloshing in a tank on it ----
+const G = 9.81, WHEELBASE = 1.3, DT = 1 / 120, GATE = 14, MODES = [1, 3, 5];
+// L length along the bike, W width (m), h water depth, rim wall height, sun = litres lost per second
+const POTS = [
+  {name: 'Wide pan', L: 0.9, W: 0.5, h: 0.08, rim: 0.15, sun: 0.045},
+  {name: 'Deep jar', L: 0.36, W: 0.36, h: 0.24, rim: 0.262, sun: 0.012}
+];
+// pieces: ['flat', length] ['hill', length, rise] ['ripple', length, wavelength, depth] ['bump', length, height]
+const ROADS = [
+  {name: 'Down to the ford', dusk: 90,
+   story: 'Miri: "Easy road. Ease the lever up, ease it down, and stop in the gate. Yank it and you will wear the water."',
+   pieces: [['flat', 50], ['hill', 60, -5], ['flat', 40], ['bump', 4, 0.12], ['flat', 30], ['hill', 50, 3], ['flat', 50]]},
+  {name: 'The Washboard', dusk: 120,
+   story: 'Miri: "Cart ruts, evenly spaced. There is a speed where the water starts to dance. It is not the fastest one."',
+   pieces: [['flat', 30], ['ripple', 120, 10, 0.17], ['flat', 40], ['ripple', 90, 6, 0.10], ['flat', 50]]},
+  {name: 'Up to Two-Tongue', dusk: 130,
+   story: 'Miri: "All of it at once. Read the road ahead before you choose your speed."',
+   pieces: [['flat', 30], ['ripple', 60, 3, 0.07], ['flat', 20], ['hill', 80, 7], ['ripple', 96, 8, 0.14],
+            ['hill', 40, -3], ['bump', 4, 0.15], ['flat', 30], ['ripple', 60, 5, 0.09], ['hill', 50, 5], ['flat', 50]]}
+];
+
+function buildRoad(road) {
+  const parts = []; let x = 0, y = 0;
+  for (const [kind, len, a, b] of road.pieces) {
+    parts.push({kind, x0: x, x1: x + len, y0: y, a, b});
+    x += len; if (kind === 'hill') y += a;
+  }
+  const height = p => {
+    if (p <= 0) return 0;
+    for (const s of parts) if (p < s.x1) {
+      const u = p - s.x0, len = s.x1 - s.x0;
+      if (s.kind === 'hill') return s.y0 + s.a * (1 - Math.cos(Math.PI * u / len)) / 2;
+      if (s.kind === 'ripple') return s.y0 + s.b * (1 - Math.cos(2 * Math.PI * u / s.a)) / 2;
+      if (s.kind === 'bump') return s.y0 + s.a * (1 - Math.cos(2 * Math.PI * u / len)) / 2;
+      return s.y0;
+    }
+    return y;
+  };
+  return {parts, length: x, height};
+}
+
+function makeRide(roadIndex, potIndex, little) {
+  const road = ROADS[roadIndex], pot = POTS[potIndex];
+  return {road, pot, little: !!little, map: buildRoad(road), x: 0, v: 0, t: 0, h: pot.h,
+          q: MODES.map(() => 0), qd: MODES.map(() => 0), spilled: 0, sunk: 0,
+          wave: 0, spilling: false, done: false, overshot: false, trace: [], nextMark: 0};
+}
+const litres = s => s.h * s.pot.L * s.pot.W * 1000;
+const startLitres = s => s.pot.h * s.pot.L * s.pot.W * 1000;
+const pitch = s => Math.atan((s.map.height(s.x + WHEELBASE / 2) - s.map.height(s.x - WHEELBASE / 2)) / WHEELBASE);
+// natural frequency (rad/s) of sloshing mode n in a tank of length L with water depth h
+const omega = (n, L, h) => { const k = n * Math.PI / L; return Math.sqrt(G * k * Math.tanh(k * h)); };
+
+function step(s, lever) {
+  if (s.done) return;
+  // ran past the gate: Miri stamps on the brake. With a little rider she brakes early enough to stop inside it.
+  if (s.x >= s.map.length - (s.little ? 11 : 0)) s.overshot = true;
+  const target = s.overshot ? 0 : lever;
+  let accel = Math.max(-4, Math.min(2.5, 1.5 * (target - s.v)));
+  const v1 = Math.max(0, s.v + accel * DT);
+  accel = (v1 - s.v) / DT; s.v = v1;
+  s.x += s.v * DT; s.t += DT;
+  // push felt along the floor of the pan. Coasting down a hill gives zero: the water lies flat to the road.
+  const push = accel + G * Math.sin(pitch(s));
+  const L = s.pot.L, depth = Math.max(s.h, 0.005);
+  let end = 0;
+  MODES.forEach((n, i) => {
+    const w = omega(n, L, depth), eq = 4 * push * L / (n * n * Math.PI * Math.PI * G);
+    s.qd[i] += (-2 * 0.03 * w * s.qd[i] - w * w * (s.q[i] - eq)) * DT;
+    s.q[i] += s.qd[i] * DT;
+    end += s.q[i];                                  // height of the wave at the back wall (front is minus this)
+  });
+  s.wave = end;
+  const over = Math.abs(end) - (s.pot.rim - s.h);
+  s.spilling = over > 0 && !s.little;
+  if (s.spilling) {
+    const lost = Math.min(s.h, over * 2 * DT);
+    s.h -= lost; s.spilled += lost * L * s.pot.W * 1000;
+  }
+  if (over > 0) {                                 // a breaking wave loses energy; a big splash loses it fast
+    const calm = 1 - (0.4 + 40 * over) * DT;
+    for (let i = 0; i < MODES.length; i++) { s.q[i] *= calm; s.qd[i] *= calm; }
+  }
+  if (!s.little && s.h > 0) {
+    const drink = Math.min(litres(s), s.pot.sun * DT);
+    s.h -= drink / (L * s.pot.W * 1000); s.sunk += drink;
+  }
+  if (s.x >= s.nextMark) {
+    s.trace.push({x: s.x, v: s.v, wave: Math.abs(end) / (s.pot.rim - s.h)}); s.nextMark += 3;
+  }
+  if (s.v < 0.15 && target === 0 && s.x >= s.map.length - GATE) s.done = true;
+}
+
+function score(s) {
+  const part = litres(s) / startLitres(s), late = s.t > s.road.dusk;
+  let stars = part >= 0.85 ? 3 : part >= 0.7 ? 2 : part >= 0.45 ? 1 : 0;
+  if (late) stars = Math.min(stars, 1);
+  return {stars, late, part};
+}
+</script>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const canvas = $('c'), g = canvas.getContext('2d');
+let ri = 0, pi = 0, little = false, S, lever = 0, last = 0, spare = 0, told = false;
+let soundOn = true, ac = null, nextThump = 0, nextDrip = 0, best = {};
+try { best = JSON.parse(localStorage.getItem('firstwater') || '{}'); } catch (e) {}
+
+const say = t => { $('say').textContent = t; };
+const key = () => ri + '-' + pi;
+
+// ---- little rider: hold anywhere on the picture (or any key) to go ----
+const HOLD_SPEED = 8, MIN_PUSH = 1.5;         // a quick tap still pushes for this many seconds
+const held = new Set();
+let hopAt = -9, arrivedAt = 0, pushedAt = -9;
+let shown = 0;                                  // seconds on screen, moving or not: times the hop and the party
+function press(id) {
+  if (!little || held.has(id)) return;
+  wake();
+  if (!held.size) {
+    if (S.done) {                               // a fresh press after arriving rides the next road
+      if (shown - arrivedAt < 1.5) return;      // not at once: the party gets a moment
+      ri = (ri + 1) % ROADS.length; start();
+    }
+    hopAt = pushedAt = shown; quack();
+  }
+  held.add(id); setLever(HOLD_SPEED);
+}
+const pushOver = () => shown - pushedAt >= MIN_PUSH;
+function release(id) { if (held.delete(id) && !held.size && pushOver()) setLever(0); }
+function releaseAll() { held.clear(); if (little) setLever(0); }
+
+function start() {
+  S = makeRide(ri, pi, little); held.clear(); setLever(0); told = false; spare = 0; hopAt = -9;
+  document.body.classList.toggle('little', little);
+  say(S.road.story);
+  [...$('roads').children].forEach((b, i) => b.setAttribute('aria-pressed', i === ri));
+  [...$('pots').children].forEach((b, i) => b.setAttribute('aria-pressed', i === pi));
+  $('little').setAttribute('aria-pressed', little);
+}
+function setLever(v) {
+  lever = Math.max(0, Math.min(12, v));
+  $('lever').value = String(lever);
+}
+function nudge(d) { wake(); setLever(lever + d); }
+
+function finish() {
+  told = true;
+  if (little) { held.clear(); setLever(0); arrivedAt = shown; quack(); }
+  const r = score(S);
+  let line = little ? 'Every drop arrived, and so did the duckling.'
+    : '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) + '  ' + litres(S).toFixed(1) + ' of ' + startLitres(S).toFixed(0) +
+      ' litres in ' + Math.round(S.t) + ' s. Spilled ' + S.spilled.toFixed(1) + ', drunk by the sun ' + S.sunk.toFixed(1) + '.' +
+      (r.late ? ' The lamps were already lit: too late for more than one star.' : '') +
+      (S.overshot ? ' You ran past the gate and had to stamp the brake.' : '');
+  say(line + ' The chart shows your speed (yellow) and your wave (blue) along the road.');
+  if (!little && r.stars > (best[key()] || 0)) {
+    best[key()] = r.stars;
+    try { localStorage.setItem('firstwater', JSON.stringify(best)); } catch (e) {}
+  }
+}
+
+const HINTS = [
+  'Keeper Ondu draws two small pushes in the dust: "Push a little. Wait while the water leans back and comes forward. Push again."',
+  '"Every pan has its own heartbeat. Ruts that beat in time with it will empty it. Beat slower, or beat faster."',
+  '"A jar beats quicker than a pan. What shakes one may not trouble the other."'
+];
+let hintAt = 0;
+
+// ---- drawing ----
+// day blue to rose to deep orange-brown, mixed as colours (turning the hue instead goes through green)
+const SKY = [[118, 184, 198], [205, 140, 140], [131, 66, 45]];
+function sky(dusk) {
+  const i = dusk < 0.5 ? 0 : 1, u = dusk * 2 - i;
+  return '#' + SKY[i].map((c, k) => Math.round(c + (SKY[i + 1][k] - c) * u).toString(16).padStart(2, '0')).join('');
+}
+function draw() {
+  const W = canvas.clientWidth || 360, H = Math.round(W * 0.72), dpr = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.round(W * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const top = H * 0.55;
+  const dusk = Math.min(1, S.t / S.road.dusk);
+  g.fillStyle = sky(dusk); g.fillRect(0, 0, W, top);
+  g.fillStyle = '#ffd98a'; g.beginPath(); g.arc(W * 0.85, top * (0.18 + dusk * 0.7), 14, 0, 7); g.fill();
+  g.fillStyle = 'rgba(70,60,55,.45)';                                   // far hills and forts
+  g.beginPath(); g.moveTo(0, top);
+  for (let x = 0; x <= W; x += 8) { const u = x + S.x * 2; g.lineTo(x, top * 0.62 - 16 * Math.sin(u / 90) - 9 * Math.sin(u / 37)); }
+  g.lineTo(W, top); g.fill();
+  // the road: 60 m shown, bike a quarter of the way across. Heights are drawn 6 times taller.
+  const scale = W / 60, x0 = S.x - 15, y0 = S.map.height(S.x), base = top * 0.72;
+  const ry = x => base - (S.map.height(x) - y0) * scale * 6;
+  g.fillStyle = '#7a5a38'; g.beginPath(); g.moveTo(0, top);
+  for (let px = 0; px <= W; px += 2) g.lineTo(px, Math.min(top, ry(x0 + px / scale)));
+  g.lineTo(W, top); g.fill();
+  const gx = (S.map.length - GATE - x0) * scale, ge = (S.map.length - x0) * scale;
+  if (gx < W) {
+    g.fillStyle = 'rgba(242,193,78,.35)'; g.fillRect(gx, base - 60, ge - gx, 60);
+    g.fillStyle = '#e9dcc0'; g.fillRect(gx, base - 62, 5, 62); g.fillRect(ge - 5, base - 62, 5, 62);
+  }
+  drawBike(15 * scale, ry(S.x), pitch(S), scale);
+  g.fillStyle = '#f1e9d8'; g.font = '13px system-ui'; g.textAlign = 'left';
+  g.fillText((S.v * 3.6).toFixed(0) + ' km/h', 8, 18);
+  if (S.done && little) { drawPan(W, top, H - top); drawParty(W, top); }
+  else if (S.done) drawTrace(W, top, H - top);
+  else { drawPan(W, top, H - top); drawMap(W, top); }
+}
+
+function drawDuck(x, y, r) {
+  g.fillStyle = '#ffd84d'; g.beginPath(); g.ellipse(x, y - r * 0.4, r * 1.3, r * 0.8, 0, 0, 7); g.fill();
+  g.beginPath(); g.arc(x + r, y - r * 1.2, r * 0.65, 0, 7); g.fill();
+  g.fillStyle = '#e8741e'; g.fillRect(x + r * 1.5, y - r * 1.25, r * 0.6, r * 0.35);
+  g.fillStyle = '#222'; g.fillRect(x + r * 1.1, y - r * 1.45, 2.5, 2.5);
+}
+function drawParty(W, top) {                     // arrived: the tank's ducks come out and bob, gently
+  for (let k = 0; k < 4; k++)
+    drawDuck(W * (0.2 + 0.19 * k), top - 14 - 9 * Math.abs(Math.sin((shown - arrivedAt) * 2.5 + k)), 11);
+}
+
+function drawBike(x, y, angle, scale) {
+  const u = Math.max(7, scale * 0.9);
+  g.save(); g.translate(x, y); g.rotate(-Math.atan(Math.tan(angle) * 6));
+  g.strokeStyle = '#111'; g.lineWidth = u * 0.28; g.fillStyle = '#333';
+  for (const wx of [-u * 1.2, u * 1.2]) { g.beginPath(); g.arc(wx, -u * 0.55, u * 0.5, 0, 7); g.stroke(); }
+  g.strokeStyle = '#b8402c'; g.lineWidth = u * 0.38;
+  g.beginPath(); g.moveTo(-u * 1.2, -u * 0.6); g.lineTo(-u * 0.1, -u * 1.2); g.lineTo(u * 0.8, -u * 1.25); g.lineTo(u * 1.2, -u * 0.55); g.stroke();
+  g.fillStyle = '#2f7f9e'; g.fillRect(-u * 1.8, -u * 1.85, u * 1.2, u * 0.5);      // the pan
+  g.fillStyle = '#3d4b56'; g.fillRect(-u * 0.25, -u * 2.35, u * 0.6, u * 1.1);     // Miri
+  g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(u * 0.12, -u * 2.75, u * 0.42, 0, 7); g.fill();
+  g.restore();
+}
+
+function drawMap(W, top) {                       // the whole road at a glance, so a rider can read ahead
+  const y = top - 9;
+  g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, y - 9, W, 18);
+  for (const p of S.map.parts) {
+    const a = p.x0 / S.map.length * W, b = p.x1 / S.map.length * W;
+    g.strokeStyle = '#e9dcc0'; g.lineWidth = 1.5; g.beginPath();
+    for (let px = a; px <= b; px++) {
+      const u = (px - a) / (b - a);
+      const d = p.kind === 'ripple' ? -3 * Math.sin(u * (p.x1 - p.x0) / p.a * 2 * Math.PI)
+        : p.kind === 'hill' ? -Math.sign(p.a) * (u - 0.5) * 12 : p.kind === 'bump' ? -6 * Math.sin(u * Math.PI) : 0;
+      g.lineTo(px, y + d);
+    }
+    g.stroke();
+  }
+  g.fillStyle = '#f2c14e'; g.fillRect(S.x / S.map.length * W - 2, y - 9, 4, 18);
+}
+
+function drawPan(W, y, H) {
+  g.fillStyle = '#26373c'; g.fillRect(0, y, W, H);
+  const pot = S.pot, sx = Math.min(W * 0.8 / 0.9, H * 0.75 / 0.29);   // one scale for both pots: true shapes
+  const pw = pot.L * sx, rim = pot.rim * sx, left = (W - pw) / 2, floor = y + H - 14;
+  g.fillStyle = '#2f9fd0'; g.beginPath(); g.moveTo(left, floor);
+  const N = 40;
+  for (let k = 0; k <= N; k++) {
+    let e = S.h;
+    MODES.forEach((n, i) => { e += S.q[i] * Math.cos(n * Math.PI * k / N); });
+    if (S.h <= 0.001) e = 0;
+    g.lineTo(left + pw * k / N, floor - Math.max(0, Math.min(pot.rim, e)) * sx);
+  }
+  g.lineTo(left + pw, floor); g.fill();
+  g.strokeStyle = '#e9dcc0'; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(left - 2, floor - rim); g.lineTo(left - 2, floor + 2); g.lineTo(left + pw + 2, floor + 2); g.lineTo(left + pw + 2, floor - rim); g.stroke();
+  if (S.spilling) {                               // drops fly from whichever wall is being topped
+    const at = S.wave > 0 ? left - 8 : left + pw + 8, out = S.wave > 0 ? -1 : 1;
+    g.fillStyle = '#7fd0ee';
+    for (let k = 0; k < 6; k++) { const p = (S.t * 2 + k / 6) % 1; g.beginPath(); g.arc(at + out * p * 30, floor - rim + p * p * rim, 3, 0, 7); g.fill(); }
+  }
+  // the duckling rides the middle of the wave and leans with the slope
+  let mid = S.h, slope = 0;
+  MODES.forEach((n, i) => { slope -= S.q[i] * n * Math.PI / pot.L * Math.sin(n * Math.PI / 2); });
+  const r = Math.min(13, pw * 0.09) * (S.little ? 1.6 : 1);
+  const since = shown - hopAt, hop = since >= 0 && since < 0.5 ? Math.sin(since / 0.5 * Math.PI) * r * 2 : 0;
+  const dy = floor - Math.max(0, mid) * sx - hop;
+  g.save(); g.translate(left + pw / 2, dy); g.rotate(-Math.max(-0.6, Math.min(0.6, Math.atan(slope))));
+  drawDuck(0, 0, r);
+  g.restore();
+  g.fillStyle = '#f1e9d8'; g.font = '13px system-ui'; g.textAlign = 'left';
+  g.fillText('back', 8, y + 18); g.textAlign = 'right'; g.fillText('front →', W - 8, y + 18);
+}
+
+function drawTrace(W, y, H) {
+  g.fillStyle = '#26373c'; g.fillRect(0, y, W, H);
+  for (const p of S.map.parts) if (p.kind === 'ripple' || p.kind === 'bump') {
+    g.fillStyle = 'rgba(233,220,192,.14)';
+    g.fillRect(p.x0 / S.map.length * W, y, (p.x1 - p.x0) / S.map.length * W, H);
+  }
+  const line = (colour, f) => {
+    g.strokeStyle = colour; g.lineWidth = 2; g.beginPath();
+    for (const m of S.trace) g.lineTo(Math.min(W, m.x / S.map.length * W), y + H - 6 - Math.max(0, Math.min(1.2, f(m))) * (H - 26) / 1.2);
+    g.stroke();
+  };
+  line('#f2c14e', m => m.v / 12);
+  line('#6cc0dc', m => m.wave);
+  const rimY = y + H - 6 - (H - 26) / 1.2;
+  g.fillStyle = '#e9dcc0'; for (let x = 0; x < W; x += 12) g.fillRect(x, rimY, 6, 1);
+  g.font = '12px system-ui'; g.textAlign = 'left'; g.fillText('rim: wave above this spills · pale bands are ruts and bumps', 6, y + 14);
+}
+
+// ---- sound: a single-cylinder thump, made here ----
+function wake() {
+  if (!soundOn) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+  } catch (e) {}
+}
+function tone(f, len, vol, type) {
+  if (!ac || !soundOn) return;
+  const o = ac.createOscillator(), v = ac.createGain();
+  o.type = type; o.frequency.value = f;
+  v.gain.setValueAtTime(vol, ac.currentTime); v.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + len);
+  o.connect(v).connect(ac.destination); o.start(); o.stop(ac.currentTime + len + 0.01);
+}
+
+function quack() {                               // same voice as the ducks in Rainkeep's pond
+  if (!ac || !soundOn) return;
+  for (const t of [0, 0.17]) {
+    const o = ac.createOscillator(), band = ac.createBiquadFilter(), v = ac.createGain(), at = ac.currentTime + t;
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(520, at); o.frequency.exponentialRampToValueAtTime(300, at + 0.13);
+    band.type = 'bandpass'; band.frequency.value = 1100; band.Q.value = 2;
+    v.gain.setValueAtTime(0.25, at); v.gain.exponentialRampToValueAtTime(0.001, at + 0.14);
+    o.connect(band).connect(v).connect(ac.destination); o.start(at); o.stop(at + 0.15);
+  }
+}
+
+function status() {
+  const s = S.done ? 'Arrived.'
+    : litres(S).toFixed(1) + ' L in the ' + S.pot.name.toLowerCase() +
+      (little ? '' : ' · sunset in ' + Math.max(0, Math.round(S.road.dusk - S.t)) + ' s') +
+      ' · lever ' + (lever * 3.6).toFixed(0) + ' km/h' + (best[key()] ? ' · best ' + '★'.repeat(best[key()]) : '');
+  if ($('status').textContent !== s) $('status').textContent = s;
+}
+
+function frame(now) {
+  const passed = last ? Math.min(0.1, (now - last) / 1000) : 0;
+  spare += passed; shown += passed;
+  if (little && lever && !held.size && pushOver()) setLever(0);       // the end of a tap's push
+  last = now;
+  // time stands still until Miri first moves off
+  while (spare >= DT) { spare -= DT; if (!document.hidden && (S.t > 0 || lever > 0)) step(S, lever); }
+  if (S.done && !told) finish();
+  const sec = now / 1000;
+  if (!S.done && S.v > 0.3 && sec >= nextThump) { tone(52 + S.v * 2, 0.09, 0.14, 'sawtooth'); nextThump = sec + 1 / (3 + S.v * 1.1); }
+  if (!S.done && S.spilling && sec >= nextDrip) { tone(700 + Math.random() * 500, 0.07, 0.08, 'sine'); nextDrip = sec + 0.12; }
+  status(); draw();
+  requestAnimationFrame(frame);
+}
+
+// ---- input ----
+ROADS.forEach((r, i) => { const b = document.createElement('button'); b.textContent = r.name; b.onclick = () => { ri = i; start(); }; $('roads').appendChild(b); });
+POTS.forEach((p, i) => { const b = document.createElement('button'); b.textContent = p.name + (i ? ' (easier, holds less)' : ' (holds more)'); b.onclick = () => { pi = i; start(); }; $('pots').appendChild(b); });
+$('lever').addEventListener('input', () => { wake(); setLever(+$('lever').value); });
+$('slower').onclick = () => nudge(-0.5);
+$('faster').onclick = () => nudge(0.5);
+$('stop').onclick = () => { wake(); setLever(0); };
+$('again').onclick = () => start();
+$('little').onclick = () => {
+  little = !little; start();
+  $('little').blur();                       // so a child's key presses do not click it off again
+};
+canvas.addEventListener('pointerdown', e => {
+  if (!little) return;
+  e.preventDefault();
+  canvas.setPointerCapture?.(e.pointerId);
+  press('p' + e.pointerId);
+});
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+  canvas.addEventListener(type, e => { if (little) wake(); release('p' + e.pointerId); });   // phones unlock sound on lift
+canvas.addEventListener('contextmenu', e => { if (little) e.preventDefault(); });   // a long hold is not a menu
+document.addEventListener('keyup', e => release('k' + (e.code || e.key)));
+addEventListener('blur', releaseAll);
+$('hint').onclick = () => say(HINTS[hintAt++ % HINTS.length]);
+$('sound').onclick = () => {
+  soundOn = !soundOn; $('sound').setAttribute('aria-pressed', soundOn);
+  $('sound').textContent = soundOn ? '🔊 Sound' : '🔇 Quiet';
+};
+let repeatAt = 0;
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (little) {                                   // any key is the throttle; Tab still moves between buttons
+    if (k === 'tab' || k === 'escape' || k === 'shift' || /^f\d+$/.test(k)) return;   // leave the browser its keys
+    if (e.target.tagName === 'BUTTON' && (k === 'enter' || k === ' ')) return;
+    e.preventDefault();
+    if (!e.repeat) press('k' + (e.code || e.key));
+    return;
+  }
+  if (e.repeat) {                                 // a held key moves the lever slowly, not all at once
+    if (k.startsWith('arrow')) e.preventDefault();
+    if (Date.now() - repeatAt < 400) return;
+  }
+  repeatAt = Date.now();
+  if (k === 'arrowright' || k === 'arrowup') { e.preventDefault(); nudge(0.5); }
+  else if (k === 'arrowleft' || k === 'arrowdown') { e.preventDefault(); nudge(-0.5); }
+  else if (k === ' ') {                           // after clicking Faster, Space must still mean brake
+    const id = e.target.id;
+    if (e.target.tagName !== 'BUTTON' || id === 'faster' || id === 'slower') {
+      e.preventDefault(); e.target.blur?.(); wake(); setLever(0);
+    }
+  }
+  else if (k === 'r') start();
+  else if (k === 'h') $('hint').click();
+});
+little = typeof location !== 'undefined' && location.hash === '#little';
+start();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
