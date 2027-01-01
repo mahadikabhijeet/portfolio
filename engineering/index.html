@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abhijeet Mahadik: engineering results in AWS, SRE and AI tools</title>
+<meta name="description" content="Engineering work by Abhijeet Mahadik, Pune: $192K a year off an AWS bill, 150-service releases, database upgrades with no user impact, and AI tools in production.">
+<meta name="author" content="Abhijeet Mahadik">
+<link rel="canonical" href="https://abhijeetmahadik.com/engineering/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Abhijeet Mahadik">
+<meta property="og:title" content="Abhijeet Mahadik: engineering results in AWS, SRE and AI tools">
+<meta property="og:description" content="Engineering work by Abhijeet Mahadik, Pune: $192K a year off an AWS bill, 150-service releases, database upgrades with no user impact, and AI tools in production.">
+<meta property="og:url" content="https://abhijeetmahadik.com/engineering/">
+<meta property="og:image" content="https://abhijeetmahadik.com/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/page.css">
+<script>try{const s=localStorage.getItem('theme');if(s)document.documentElement.dataset.theme=s}catch(e){}</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "ProfilePage",
+   "@id": "https://abhijeetmahadik.com/engineering/#main",
+   "url": "https://abhijeetmahadik.com/engineering/",
+   "description": "Engineering work by Abhijeet Mahadik, Pune: $192K a year off an AWS bill, 150-service releases, database upgrades with no user impact, and AI tools in production.",
+   "inLanguage": "en",
+   "name": "I find the real problem, then ship the fix",
+   "mainEntity": {
+    "@id": "https://abhijeetmahadik.com/#person",
+    "@type": "Person",
+    "name": "Abhijeet Mahadik",
+    "url": "https://abhijeetmahadik.com/",
+    "jobTitle": "Senior Staff CloudOps Engineer",
+    "sameAs": [
+     "https://github.com/mahadikabhijeet",
+     "https://www.linkedin.com/in/abhijeetmahadik"
+    ]
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://abhijeetmahadik.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "I find the real problem, then ship the fix",
+     "item": "https://abhijeetmahadik.com/engineering/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="/" aria-label="Abhijeet Mahadik, home"><span class="mark mono">am<span class="cursor"></span></span><span class="mono">abhijeet mahadik</span></a>
+  <div class="links"><a href="/#journey">Experience</a><a href="/engineering/">Engineering</a><a href="/#work">Work</a><a href="/builds/">Builds</a><a href="/about/">About</a><a href="/#contact">Contact</a></div>
+  <button class="btn" id="theme" aria-label="Toggle light and dark theme">◐</button>
+</div></nav>
+<main class="wrap">
+<article>
+<header><p class="kicker mono">Engineering · FDE · SRE · Platform</p>
+<h1 class="mono">I find the real problem, then ship the fix</h1>
+<p class="by">By <a href="/about/">Abhijeet Mahadik</a> · updated <time datetime="2027-01-01">1 January 2027</time></p></header>
+<div class="short"><p>Senior Staff CloudOps Engineer at Druva, with 8+ years of running AWS in production. I build tools and pipelines for the teams I work with, covering cost, releases and operations, and I review and test everything I ship.</p></div>
+
+<h2>Six results</h2>
+<ul class="wins">
+<li><b class="mono" aria-hidden="true">3 live</b><div><h3><span class="sr">3 live </span>AI and automation tools for internal users</h3><p>One checks database updates before they run, one triages alerts towards a root cause, one shows leaders what each product costs to run. A fourth is in pilot. <a href="/work/ai-agents-for-operations/">What I trust agents with</a></p></div></li>
+<li><b class="mono" aria-hidden="true">$192K</b><div><h3><span class="sr">$192K </span>a year off an AWS bill</h3><p>Storage lifecycle rules, Python that finds resources nobody owns, and right-sized servers and clusters. <a href="/work/aws-cost-reduction/">How the saving was found</a></p></div></li>
+<li><b class="mono" aria-hidden="true">150</b><div><h3><span class="sr">150 </span>services configured by one release pipeline</h3><p>Changes go out in parallel and back off on their own to stay inside AWS Cognito limits. <a href="/work/release-pipeline-rate-limits/">The problem, simulated</a></p></div></li>
+<li><b class="mono" aria-hidden="true">0</b><div><h3><span class="sr">Zero </span>user impact from a production database upgrade</h3><p>At Talentica, I built a pipeline that made a second database, upgraded it, kept it in sync and then moved the traffic. <a href="/work/zero-downtime-database-upgrade/">The six steps</a></p></div></li>
+<li><b class="mono" aria-hidden="true">90%</b><div><h3><span class="sr">90% </span>less manual work in cost reporting</h3><p>An Athena and Python pipeline cut the manual processing time for working out what it costs to serve customers.</p></div></li>
+<li><b class="mono" aria-hidden="true">TBs</b><div><h3><span class="sr">Terabytes </span>of ad data processed at Admaxim</h3><p>I ran the Kafka, Nginx and Druid clusters that processed it, and scaled real-time bidding servers with Auto Scaling Groups and Spot Instances defined in Terraform.</p></div></li>
+</ul>
+
+<h2>How I would approach a new problem</h2>
+<ol>
+<li><strong>Watch first.</strong> Learn what people check by hand before automating it.</li>
+<li><strong>Ship something small.</strong> A tool that reads and suggests earns trust before one that acts.</li>
+<li><strong>Prove it.</strong> Compare before and after, and score AI output against cases with known answers.</li>
+<li><strong>Leave a way back.</strong> Plan how to undo a production change before making it.</li>
+</ol>
+
+<h2>Stack</h2>
+<div class="scroll"><table>
+<tr><th>Cloud</th><td>AWS: EC2, S3, RDS, IAM, Athena, CloudWatch, Cognito. Some GCP</td></tr>
+<tr><th>Delivery</th><td>Terraform, Jenkins, Ansible, Docker, Maven</td></tr>
+<tr><th>Code</th><td>Python, Bash, SQL</td></tr>
+<tr><th>AI</th><td>LangGraph, LLM-as-judge scoring, secure inference endpoints, local models</td></tr>
+<tr><th>Data</th><td>PostgreSQL, Redshift, ScyllaDB, Redis, Kafka</td></tr>
+<tr><th>Reliability</th><td>Coralogix, CloudWatch, incident response, root cause analysis</td></tr>
+<tr><th>Learning now</th><td>Kubernetes</td></tr>
+</table></div>
+
+<h2>Experience</h2>
+<ul>
+<li><strong>Druva</strong>, 2022 to now: Cloud Operations Engineer to Senior Staff</li>
+<li><strong>Talentica Software</strong>, 2021 to 2022: data infrastructure on AWS and GCP</li>
+<li><strong>Admaxim</strong>, 2018 to 2021: operations and pipelines for ad tech</li>
+</ul>
+<p>Red Hat Certified System Administrator (2019). AWS Certified SysOps Administrator (2022). Based in Pune. <a href="/about/">How my work maps to each role</a>, and what I do not claim.</p>
+<aside class="ask"><h2>Want the detail behind any of these?</h2><p>Ask me how it was built, what went wrong and what I would do differently.</p><p><a class="go" href="mailto:hi@abhijeetmahadik.com">hi@abhijeetmahadik.com</a> <a href="https://www.linkedin.com/in/abhijeetmahadik">LinkedIn</a> <a href="https://github.com/mahadikabhijeet">GitHub</a></p></aside>
+</article>
+<footer><span>© 2027 Abhijeet Mahadik</span><span><a href="/">Home</a> · <a href="/engineering/">Engineering</a> · <a href="https://github.com/mahadikabhijeet" rel="me noopener">GitHub</a> · <a href="https://www.linkedin.com/in/abhijeetmahadik" rel="me noopener">LinkedIn</a> · <a href="mailto:hi@abhijeetmahadik.com">Email</a></span></footer>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}};
+</script>
+</body>
+</html>

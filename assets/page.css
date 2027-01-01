@@ -27,7 +27,7 @@ h3 { font-size:19px; line-height:1.35; margin:28px 0 6px; font-weight:600; }
 li { margin-bottom:8px; } ol, ul { padding-left:22px; }
 .scroll { overflow-x:auto; margin:20px 0; border:1px solid var(--line); border-radius:14px; background:var(--card); }
 table { border-collapse:collapse; width:100%; font-size:15px; } th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
-tr:last-child td { border-bottom:0; } th { color:var(--muted); font-weight:500; }
+tr:last-child td, tr:last-child th { border-bottom:0; } th { color:var(--muted); font-weight:500; }
 pre { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; overflow-x:auto; font-size:14px; line-height:1.55; } code { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:.92em; }
 figure { margin:22px 0; } figure img { display:block; width:100%; height:auto; border-radius:18px; border:1px solid var(--line); } figcaption { color:var(--muted); font-size:14px; margin-top:8px; }
 .calc { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(240px,100%),1fr)); gap:14px; margin:20px 0; } .calc label { font-size:15px; color:var(--muted); }
@@ -37,3 +37,9 @@ figure { margin:22px 0; } figure img { display:block; width:100%; height:auto; b
 .next { border-top:1px solid var(--line); margin-top:48px; padding-top:20px; }
 footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:28px 0 48px; color:var(--muted); font-size:14px; }
 @media (max-width:600px) { .links { display:none; } h2 { font-size:23px; } }
+.wins { list-style:none; padding:0; margin:20px 0; border:1px solid var(--line); border-radius:18px; background:var(--card); }
+.wins li { display:grid; grid-template-columns:132px 1fr; gap:4px 20px; align-items:start; margin:0; padding:18px 22px; border-bottom:1px solid var(--line); } .wins li:last-child { border-bottom:0; }
+.wins b { font-weight:400; font-size:32px; line-height:1.15; color:var(--brand); } .wins h3 { margin:0 0 4px; } .wins p { margin:0; font-size:16px; }
+@media (max-width:600px) { .wins li { grid-template-columns:1fr; } }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+h1 { text-wrap:balance; }
